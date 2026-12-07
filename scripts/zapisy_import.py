@@ -6,6 +6,7 @@ Výstup: docs/zapasy/<rok>.json   zápasy sezóny
         docs/zapasy/hraci.json   ID hráče -> [jméno, slug]
         docs/zapasy/index.json   přehled sezón
         docs/zapasy/kontrola.md  kontrola úplnosti a součtů
+        docs/zapasy/rozhodnuti.json  rozhodnutí brankářů pro BNL: "datum|DOM|HOS" -> {V, P, t, h}
 
 Zápas v <rok>.json:
   id, dt, cas, soutez, faze (ZC základní část, PO play off, OU o umístění/udržení, BAR baráž, CUP pohár, ? neurčeno),
@@ -268,6 +269,37 @@ def brankar_pri_golech(z):
     return c
 
 
+def rozhodnuti(z):
+    """Brankář s výhrou a prohrou podle oficiálního pravidla (v bráně při vítězném gólu).
+    Stejný postup jako na stránce zapisy.html. Vrací {"V": id|None, "P": id|None, "t": "P"|"PP", "h": [[id…], [id…]]}."""
+    sk = z["skore"]
+    if not sk or sk[0] == sk[1]:
+        return None
+    w = 0 if sk[0] > sk[1] else 1
+    l = 1 - w
+    poradi = sorted(enumerate(z["goly"]), key=lambda t: (t[1][0] if t[1][0] is not None else 10 ** 9, t[0]))
+    vitez = [g for _, g in poradi if g[1] == w]
+    gwg = vitez[sk[l]] if len(vitez) > sk[l] else None
+    na_lede = set()
+    for g in z["goly"]:
+        for seznam in (g[7], g[8]):
+            na_lede.update(seznam or [])
+    hral = [[r[0] for r in z["brankari"][s] if not r[7] and ((r[2] or 0) > 0 or r[0] in na_lede)]
+            if len(z["brankari"]) > s else [] for s in (0, 1)]
+
+    def kdo(strana, seznam):
+        if len(hral[strana]) == 1:
+            return hral[strana][0]
+        if z["konec"] == "SN" or gwg is None or seznam is None:
+            return None
+        ids = {r[0] for r in z["brankari"][strana]}
+        c = [i for i in seznam if i in ids]
+        return c[0] if len(c) == 1 else None
+
+    return {"V": kdo(w, gwg[7] if gwg else None), "P": kdo(l, gwg[8] if gwg else None),
+            "t": "P" if z["konec"] == "" else "PP", "h": hral}
+
+
 def main():
     soubory = sorted(RAW_DIR.glob("zapisy_*.json.gz"))
     if not soubory:
@@ -276,7 +308,7 @@ def main():
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     hraci_f = OUT_DIR / "hraci.json"
     hraci_jmena = {int(k): v for k, v in json.loads(hraci_f.read_text("utf-8")).items()} if hraci_f.exists() else {}
-    prehled, problemy, videno = [], defaultdict(list), {}
+    prehled, problemy, videno, rozh = [], defaultdict(list), {}, {}
     for f in soubory:
         raw = json.loads(gzip.open(f, "rt", encoding="utf-8").read())
         sez = raw["sezona"]
@@ -320,12 +352,16 @@ def main():
             stat["gólů"] += sum(1 for x in z["goly"] if x[6] != "SN")
             stat["góly s hráči na ledě"] += sum(1 for x in z["goly"] if x[6] != "SN" and x[7] is not None and x[8] is not None)
             stat[f"faze:{z['faze']}"] += 1
+            r = rozhodnuti(z)
+            if r and (r["V"] or r["P"]) and z["dt"]:
+                rozh[f"{z['dt']}|{z['d'][0]}|{z['h'][0]}"] = r
             zapasy.append(z)
         zapasy.sort(key=lambda z: (z["dt"] or "", z["cas"] or "", z["id"]))
         (OUT_DIR / f"{sez}.json").write_text(json.dumps({"sezona": sez, "zapasy": zapasy}, ensure_ascii=False, separators=(",", ":")), "utf-8")
         prehled.append((sez, stat))
         print(f"{sez}/{sez + 1}: {stat['zápasů']} zápasů, problémů {len(problemy[sez])}")
 
+    (OUT_DIR / "rozhodnuti.json").write_text(json.dumps(rozh, ensure_ascii=False, separators=(",", ":")), "utf-8")
     hraci_f.write_text(json.dumps({str(k): v for k, v in sorted(hraci_jmena.items())}, ensure_ascii=False, separators=(",", ":")), "utf-8")
     ted = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S+00:00")
     (OUT_DIR / "index.json").write_text(json.dumps({"vygenerovano": ted, "sezony": [
