@@ -7,6 +7,7 @@ on:
       - "scripts/zapisy_raw/zapisy_*.json.gz"
       - "scripts/zapisy_import.py"
       - "scripts/zapisy_parse.py"
+      - "scripts/zapisy_kontext.py"
 
 permissions:
   contents: write
@@ -27,6 +28,8 @@ jobs:
         run: pip install beautifulsoup4==4.15.0 lxml==6.1.3
       - name: Zpracovat zápisy
         run: python scripts/zapisy_import.py
+      - name: Souvislosti k zápasům
+        run: python scripts/zapisy_kontext.py
       - name: Uložit
         run: |
           git config user.name "github-actions[bot]"
