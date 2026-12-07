@@ -1558,7 +1558,19 @@ function gRowDec(r){
   if(r.sa==null||!r.team||!r.gn)return null;
   var X=gGames(),k=r.dt+'|'+r.a+'|'+r.b+'|'+r.team,m=GDC[k];
   if(m===undefined){var mine=r.team===r.a?r.sa:r.sb,th=r.team===r.a?r.sb:r.sa;m=GDC[k]=gDecide(X[k]||[],mine,th,r.ot)}
+  var zr=gZapis(r,k);if(zr)return zr;
   return m?(m[r.gn]||'ND'):null;
+}
+/* rozhodnutí ze zápisu o utkání (brankář v bráně při vítězném gólu) má přednost; bez zápisu platí odhad z hráčských dat */
+var ZROZ={};getJson('zapasy/rozhodnuti.json').then(function(x){if(x&&typeof x==='object'){ZROZ=x;GDC={}}});
+function gZapis(r,k){
+  var z=ZROZ[mkey(r)];if(!z)return null;
+  var m=String(IDS['G:'+r.gn]||'').match(/(\d+)\/?$/);if(!m)return null;
+  var id=+m[1],strana=r.team===r.a?0:r.team===r.b?1:-1;if(strana<0)return null;
+  var mine=strana?r.sb:r.sa,th=strana?r.sa:r.sb;
+  if(mine>th){if(z.V==null)return null;return z.V===id?'W':(z.h[strana].indexOf(id)>=0?'ND':null)}
+  if(z.P==null)return null;
+  return z.P===id?(z.t==='P'?'L':'OTL'):(z.h[strana].indexOf(id)>=0?'ND':null);
 }
 function gAgg(rows){
   var t={z:0,min:0,sv:0,ga:0,so:0,w:0,l:0,otl:0,unk:0,unkR:[]};
