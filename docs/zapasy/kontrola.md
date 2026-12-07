@@ -1,6 +1,6 @@
 # Kontrola zápisů
 
-Vygenerováno 2026-12-07 20:42 UTC.
+Vygenerováno 2026-12-07 20:49 UTC.
 
 Sezóna = rok začátku. „Brankář při gólu“: podle seznamu hráčů na ledě u inkasovaného gólu (bez rozhodujícího nájezdu). „Bez brankáře“ = na ledě nebyl žádný brankář soupisky (prázdná branka), „neurčeno“ = zdroj seznam neuvádí.
 
@@ -14,6 +14,8 @@ Sezóna = rok začátku. „Brankář při gólu“: podle seznamu hráčů na l
 | 2023/24 | 422 | 0 | 422 | 0 | 100 % | 100 % | 100 % | 100 % | 100 % | 2204 | 113 | 0 | 100 % |
 | 2022/23 | 425 | 0 | 425 | 0 | 100 % | 100 % | 100 % | 100 % | 100 % | 2075 | 108 | 0 | 100 % |
 | 2021/22 | 477 | 0 | 477 | 0 | 100 % | 100 % | 100 % | 100 % | 100 % | 2491 | 97 | 0 | 100 % |
+| 2020/21 | 472 | 0 | 472 | 0 | 100 % | 100 % | 100 % | 100 % | 100 % | 2506 | 79 | 0 | 100 % |
+| 2019/20 | 368 | 0 | 368 | 0 | 100 % | 100 % | 100 % | 100 % | 100 % | 1991 | 86 | 0 | 100 % |
 
 ## Fáze soutěže podle sezón
 
@@ -25,7 +27,13 @@ Sezóna = rok začátku. „Brankář při gólu“: podle seznamu hráčů na l
 | 2023/24 | 364 | 54 | 0 | 4 | 0 | 0 |
 | 2022/23 | 364 | 57 | 0 | 4 | 0 | 0 |
 | 2021/22 | 420 | 52 | 0 | 5 | 0 | 0 |
+| 2020/21 | 364 | 50 | 0 | 0 | 58 | 0 |
+| 2019/20 | 364 | 4 | 0 | 0 | 0 | 0 |
 
 ## Zápasy, které nesedí
 
-Žádné.
+
+### 2020/21 (2)
+
+- [2888896](https://www.hokej.cz/zapas/2888896) G hráčů = zápis (hos): soupiska 2, zápis 3
+- [2888986](https://www.hokej.cz/zapas/2888986) G hráčů = zápis (dom): soupiska 4, zápis 5
