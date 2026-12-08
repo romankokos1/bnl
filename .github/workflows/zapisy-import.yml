@@ -8,6 +8,7 @@ on:
       - "scripts/zapisy_import.py"
       - "scripts/zapisy_parse.py"
       - "scripts/zapisy_kontext.py"
+      - "scripts/zapisy_analytika.py"
 
 permissions:
   contents: write
@@ -30,6 +31,8 @@ jobs:
         run: python scripts/zapisy_import.py
       - name: Souvislosti k zápasům
         run: python scripts/zapisy_kontext.py
+      - name: Analytika
+        run: python scripts/zapisy_analytika.py
       - name: Uložit
         run: |
           git config user.name "github-actions[bot]"
