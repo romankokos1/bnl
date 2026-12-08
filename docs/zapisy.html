@@ -112,6 +112,15 @@ td.g { color: var(--stat-g); } td.a { color: var(--stat-a); }
 .cols2 { display: grid; grid-template-columns: 1fr; gap: var(--s-4); }
 .cols2 h4 { font-size: var(--fs-xs); font-weight: 650; letter-spacing: .06em; text-transform: uppercase; color: var(--text-2); margin: 0 0 var(--s-1); display: flex; align-items: center; }
 .empty { color: var(--text-2); padding: var(--s-4) 0; }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 2px; background: var(--surface-3); border-radius: var(--r-2); margin: 0 var(--s-3) var(--s-2) 0; vertical-align: middle; }
+.seg button { border: 0; background: none; padding: 6px 12px; border-radius: var(--r-1); font: 550 var(--fs-sm)/1 var(--font); color: var(--text-2); cursor: pointer; }
+.seg button.on { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+.seg-s { background: none; padding: 0; gap: 4px; align-items: center; }
+.seg-s button { border: 1px solid var(--border-2); background: var(--surface); }
+.seg-s button.on { border-color: var(--text); }
+.minl { font-size: var(--fs-xs); font-weight: 600; color: var(--text-2); margin-left: var(--s-3); display: inline-flex; align-items: center; gap: 6px; }
+.minl select { width: auto; height: 28px; }
+tr.sel td { background-color: var(--accent-soft); }
 h4.kh4 { font-size: var(--fs-xs); font-weight: 650; letter-spacing: .06em; text-transform: uppercase; color: var(--text-2); margin: var(--s-4) 0 var(--s-1); }
 .qlist { margin: var(--s-2) 0 0; padding: var(--s-2) var(--s-3); background: var(--surface-2); border-radius: var(--r-2); font-size: var(--fs-sm); }
 .qlist div { padding: 2px 0; }
@@ -135,7 +144,7 @@ button.q { border: 0; background: none; padding: 0; font: inherit; color: var(--
   <div class="nav-in tabs">
     <button id="tabZ" class="on" type="button">Zápas</button>
     <button id="tabB" type="button">Brankáři</button>
-    <button id="tabT" type="button">Týmy</button>
+    <button id="tabT" type="button">Analytika</button>
   </div>
 </nav>
 <div class="wrap">
@@ -155,10 +164,12 @@ button.q { border: 0; background: none; padding: 0; font: inherit; color: var(--
   <section id="vT" hidden>
     <div class="card">
       <div class="filters">
-        <div><label for="tSez">Sezóna</label><select id="tSez"></select></div>
-        <div><label for="tFaze">Fáze</label><select id="tFaze"></select></div>
+        <div><label for="aOd">Od sezóny</label><select id="aOd"></select></div>
+        <div><label for="aDo">Do sezóny</label><select id="aDo"></select></div>
+        <div><label for="aFaze">Fáze</label><select id="aFaze"></select></div>
+        <div><label for="aKlub">Klub</label><select id="aKlub"></select></div>
       </div>
-      <div id="tOut"></div>
+      <div id="aOut"></div>
     </div>
   </section>
   <section id="vB" hidden>
@@ -243,7 +254,7 @@ function decHtml(d){if(!d)return '';var t={V:'V',P:'P',PP:'PP',N:'–',Q:'?'}[d]
 function tab(t){
   ['Z','B','T'].forEach(function(x){$('tab'+x).classList.toggle('on',t===x);$('v'+x).hidden=t!==x});
   if(t==='B')bSezona();
-  if(t==='T')tSezona();
+  if(t==='T')aStart();
 }
 $('tabZ').onclick=function(){tab('Z')};$('tabB').onclick=function(){tab('B')};$('tabT').onclick=function(){tab('T')};
 
@@ -444,121 +455,162 @@ $('bFaze').onchange=renderB;$('bKlub').onchange=renderB;
 
 function otevriZ(sez,id){tab('Z');if(+$('zSez').value!==sez){$('zSez').value=sez;$('zKlub').value='';$('zFaze').value=''}zSezona(sez,id)}
 
-/* ---------- Týmy ----------
-   Průběh zápasů, góly podle času a hra bez brankáře. Rozhodující nájezd se do průběhu nepočítá.
-   Výhra = výhra v jakékoli podobě (i po prodloužení a nájezdech). */
-var KONEC_OD=55*60;
-function tymyStat(zapasy){
-  var T={};
-  function t(k){return T[k]||(T[k]={kod:k,z:0,v:0,
-    d1:[0,0],o1:[0,0],ve1:[0,0],pr1:[0,0],ve2:[0,0],pr2:[0,0],otoc:0,ztrac:0,
-    per:{'1':[0,0],'2':[0,0],'3':[0,0],'P':[0,0]},b:[],
-    obdr:0,odp:0,vstr:0,inkPo:0,
-    bez:0,bezVyr:0,enProti:0,enPro:0,bezProti:0,neurc:0})}
-  zapasy.forEach(function(z){
-    var sk=z.skore;if(!sk||sk[0]===sk[1])return;
-    var w=sk[0]>sk[1]?0:1,kod=[z.d[0],z.h[0]],S=[t(kod[0]),t(kod[1])];
-    var BR=[{},{}];[0,1].forEach(function(s){(z.brankari[s]||[]).forEach(function(b){BR[s][b[0]]=1})});
-    var gl=z.goly.map(function(g,i){return [g,i]}).filter(function(a){return a[0][6]!=='SN'&&a[0][1]!=null&&a[0][0]!=null})
-      .sort(function(a,b){return a[0][0]-b[0][0]||a[1]-b[1]}).map(function(a){return a[0]});
-    [0,1].forEach(function(s){var o=S[s];o.z++;if(s===w)o.v++;if(!o.b.length)for(var i=0;i<12;i++)o.b.push([0,0])});
-    // první gól
-    if(gl.length){var f=gl[0][1];S[f].d1[0]++;if(f===w)S[f].d1[1]++;S[1-f].o1[0]++;if(1-f===w)S[1-f].o1[1]++}
-    // stav po 1. a 2. třetině (podle skóre třetin ze zápisu)
-    var tr=z.tretiny||[];
-    [[1,'ve1','pr1'],[2,'ve2','pr2']].forEach(function(q){
-      var a=0,b=0;for(var i=0;i<q[0];i++){if(!tr[i])return;a+=tr[i][0];b+=tr[i][1]}
-      if(a===b)return;var lead=a>b?0:1;
-      S[lead][q[1]][0]++;if(lead===w)S[lead][q[1]][1]++;
-      S[1-lead][q[2]][0]++;if(1-lead===w)S[1-lead][q[2]][1]++;
-    });
-    // průběh: vedl / prohrával kdykoli během zápasu
-    var st=[0,0],vedl=[0,0],proh=[0,0];
-    gl.forEach(function(g,i){
-      var s=g[1],o=1-s;st[s]++;
-      if(st[s]>st[o])vedl[s]=1;if(st[o]>st[s])proh[o]=1;
-      var p=S[s].per[g[6]]?g[6]:(g[0]<1200?'1':g[0]<2400?'2':g[0]<3600?'3':'P');
-      S[s].per[p][0]++;S[o].per[p][1]++;
-      if(g[0]<3600){var k=Math.min(11,Math.floor(g[0]/300));S[s].b[k][0]++;S[o].b[k][1]++}
-      // odpověď do 2 minut / obdržený gól do 2 minut po vlastním
-      S[o].obdr++;S[s].vstr++;
-      for(var j=i+1;j<gl.length&&gl[j][0]<=g[0]+120;j++){if(gl[j][1]===o){S[o].odp++;break}}
-      for(j=i+1;j<gl.length&&gl[j][0]<=g[0]+120;j++){if(gl[j][1]===o){S[s].inkPo++;break}}
-      // hra bez brankáře v závěru 3. třetiny
-      if(g[6]==='3'&&g[0]>=KONEC_OD){
-        if(g[7]==null||g[8]==null){S[s].neurc++;S[o].neurc++}
-        else{
-          var vlast=g[7].some(function(x){return BR[s][x]}),soup=g[8].some(function(x){return BR[o][x]});
-          if(!vlast){S[s].bez++;S[o].bezProti++;if(st[s]===st[o])S[s].bezVyr++}
-          if(!soup){S[s].enPro++;S[o].enProti++}
-        }
-      }
-    });
-    [0,1].forEach(function(s){if(s===w&&proh[s])S[s].otoc++;if(s!==w&&vedl[s])S[s].ztrac++});
+/* ---------- Analytika (docs/zapasy/analytika.json, počítá zapisy_analytika.py) ---------- */
+var AN=null,ANL=null,aPohled='stav',aTr=2,aForm='U',aInit=false;
+function loadAn(){if(AN)return Promise.resolve(AN);if(!ANL)ANL=fetch('zapasy/analytika.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){AN=j;return j});return ANL}
+function des(x,n){return x==null||isNaN(x)?'':x.toFixed(n==null?1:n).replace('.',',').replace('-','−')}
+function znam(x,n){return x==null||isNaN(x)?'':(x>0?'+':'')+des(x,n)}
+function cls(x,prah){prah=prah||0.05;return x>prah?'pos':x<-prah?'neg':''}
+function aRange(){var od=+$('aOd').value,dd=+$('aDo').value;if(od>dd){var t=od;od=dd;dd=t}return [od,dd]}
+function aFaze(){var f=$('aFaze').value;return f?[f]:['ZC','PO']}
+function aSum(kod,sezony){ // součet ukazatelů týmu přes vybrané sezóny a fáze
+  var o={},T=AN.tymy[kod]||{},F=aFaze();
+  sezony.forEach(function(s){F.forEach(function(f){var x=T[s]&&T[s][f];if(!x)return;for(var k in x)o[k]=(o[k]||0)+x[k]})});
+  return o;
+}
+function aSezony(){var r=aRange();return AN.sezony.filter(function(s){return s>=r[0]&&s<=r[1]})}
+function aInitUI(){
+  var opts=AN.sezony.slice().sort(function(a,b){return b-a}).map(function(s){return [s,sezTxt(s)]});
+  fillSel($('aOd'),opts,AN.sezony[0]);fillSel($('aDo'),opts,AN.sezony[AN.sezony.length-1]);
+  fillSel($('aFaze'),[['ZC','Základní část'],['PO','Play off'],['','Základní část + play off']],'ZC');
+  var k=Object.keys(AN.tymy).sort();
+  fillSel($('aKlub'),[['','Všechny kluby']].concat(k.map(function(c){return [c,c+(TEAMS[c]?' – '+TEAMS[c]:'')]})),'');
+  aInit=true;
+}
+function aStart(){
+  loadAn().then(function(){if(!aInit)aInitUI();renderA()}).catch(function(){$('aOut').innerHTML='<div class="empty">Analytiku se nepodařilo načíst.</div>'});
+}
+function aSubnav(){
+  var P=[['stav','Stav zápasu'],['zaver','Vedení a závěr'],['form','Formace 5 na 5'],['rozh','Rozhodčí']];
+  return '<div class="seg">'+P.map(function(p){return '<button type="button" data-p="'+p[0]+'"'+(aPohled===p[0]?' class="on"':'')+'>'+p[1]+'</button>'}).join('')+'</div>';
+}
+function renderA(){
+  if(!AN){aStart();return}
+  var h=[aSubnav()];
+  if(aPohled==='stav')h.push(aStav());
+  else if(aPohled==='zaver')h.push(aZaver());
+  else if(aPohled==='form')h.push(aFormace());
+  else h.push(aRozhodci());
+  $('aOut').innerHTML=h.join('');
+}
+
+/* --- 1. stav zápasu: výhry proti očekávání --- */
+function stavCells(o,p,n){
+  var z=o[p+n+'z']||0,v=o[p+n+'v']||0,e=o[p+n+'e']||0;
+  return '<td>'+z+'</td><td>'+v+'</td><td class="muted">'+des(e)+'</td><td class="'+cls(v-e,0.5)+'"><b>'+(z?znam(v-e):'')+'</b></td>';
+}
+function stavHead(){
+  return '<tr><th class="l" rowspan="2">Tým</th><th rowspan="2">Zápasy</th><th class="c grp" colspan="4">Prohrával po '+aTr+'. tř.</th><th class="c grp" colspan="4">Nerozhodně po '+aTr+'. tř.</th><th class="c grp" colspan="4">Vedl po '+aTr+'. tř.</th><th rowspan="2" title="Součet rozdílů: výhry navíc proti očekávání">Celkem</th></tr>'+
+    '<tr>'+[0,1,2].map(function(){return '<th>Z</th><th>V</th><th title="Očekávané výhry podle ligy">Oček.</th><th>±</th>'}).join('')+'</tr>';
+}
+function stavRow(lbl,o){
+  var n=aTr,tot=['p','r','v'].reduce(function(a,p){return a+(o[p+n+'v']||0)-(o[p+n+'e']||0)},0);
+  return {tot:tot,html:'<td class="l">'+lbl+'</td><td>'+(o.z||0)+'</td>'+stavCells(o,'p',n)+stavCells(o,'r',n)+stavCells(o,'v',n)+'<td class="'+cls(tot,0.5)+'"><b>'+znam(tot)+'</b></td>'};
+}
+function aStav(){
+  var S=aSezony(),klub=$('aKlub').value,h=[];
+  h.push('<div class="seg seg-s">'+[1,2].map(function(t){return '<button type="button" data-tr="'+t+'"'+(aTr===t?' class="on"':'')+'>Po '+t+'. třetině</button>'}).join('')+'</div>');
+  // model ligy (z celé databáze)
+  var M=AN.model,mr=[];
+  for(var d=-3;d<=3;d++){var a=M[aTr+'|'+d+'|0'],b=M[aTr+'|'+d+'|1'];
+    mr.push('<td>'+(a?Math.round(100*a[1]/a[0])+' %':'')+'</td><td class="muted">'+(b?Math.round(100*b[1]/b[0])+' %':'')+'</td>')}
+  h.push('<h3 class="kh" style="border-top:0;margin-top:var(--s-2);padding-top:0">Šance na výhru podle stavu <span class="muted">· celá databáze '+sezTxt(AN.sezony[0])+'–'+sezTxt(AN.sezony[AN.sezony.length-1])+', doma / venku</span></h3>');
+  h.push('<div class="tblwrap"><table class="tt"><thead><tr><th class="l">Rozdíl skóre</th>'+[-3,-2,-1,0,1,2,3].map(function(d){return '<th class="c" colspan="2">'+(d===-3?'−3 a víc':d===3?'+3 a víc':(d>0?'+':'')+String(d).replace('-','−'))+'</th>'}).join('')+'</tr></thead><tbody><tr><td class="l">Výhry</td>'+mr.join('')+'</tr></tbody></table></div>');
+  // týmy
+  var rows=Object.keys(AN.tymy).map(function(k){var o=aSum(k,S);var r=stavRow(tm(k),o);r.z=o.z||0;r.k=k;return r}).filter(function(r){return r.z});
+  rows.sort(function(a,b){return b.tot-a.tot});
+  h.push('<h3 class="kh">Výhry proti očekávání <span class="muted">· '+sezTxt(S[0])+'–'+sezTxt(S[S.length-1])+' · Z zápasy, V výhry, ± výhry navíc nad očekávání</span></h3>');
+  h.push('<div class="tblwrap"><table class="tt"><thead>'+stavHead()+'</thead><tbody>'+rows.map(function(r){return '<tr'+(klub&&r.k===klub?' class="sel"':'')+'>'+r.html+'</tr>'}).join('')+'</tbody></table></div>');
+  if(klub){
+    h.push('<h3 class="kh">'+tm(klub)+' po sezónách</h3><div class="tblwrap"><table class="tt"><thead>'+stavHead().replace('>Tým<','>Sezóna<')+'</thead><tbody>');
+    S.slice().reverse().forEach(function(s){var o=aSum(klub,[s]);if(o.z)h.push('<tr>'+stavRow(sezTxt(s),o).html+'</tr>')});
+    h.push('</tbody></table></div>');
+  }
+  // obraty proti očekávání
+  var F=aFaze(),ex=AN.extremy.filter(function(x){return x[2]>=S[0]&&x[2]<=S[S.length-1]&&F.indexOf(x[3])>=0&&(!klub||x[4]===klub||x[5]===klub)}).slice().reverse();
+  h.push('<h3 class="kh">Výhry s šancí pod 10 % po 2. třetině <span class="muted">· '+ex.length+'</span></h3>');
+  if(ex.length){
+    h.push('<div class="tblwrap"><table><thead><tr><th class="l">Datum</th><th class="l">Vítěz</th><th class="l">Soupeř</th><th>Skóre</th><th>Manko po 2. tř.</th><th>Šance</th><th class="l"></th></tr></thead><tbody>');
+    ex.forEach(function(x){h.push('<tr><td class="l">'+datum(x[1])+'</td><td class="l">'+tm(x[4])+'</td><td class="l">'+tm(x[5])+'</td><td>'+x[6][0]+':'+x[6][1]+(x[7][1]?' <span class="muted small">'+x[7][1]+'</span>':'')+'</td><td>−'+x[7][0]+'</td><td>'+des(100*x[8],1)+' %</td><td class="l"><a class="ext zlink" href="#z='+x[0]+'&s='+x[2]+'" data-z="'+x[0]+'" data-s="'+x[2]+'">zápis</a></td></tr>')});
+    h.push('</tbody></table></div>');
+  }
+  return h.join('');
+}
+
+/* --- 2. vedení a závěr --- */
+function aZaver(){
+  var S=aSezony(),klub=$('aKlub').value,h=[],L={};
+  var rows=Object.keys(AN.tymy).map(function(k){var o=aSum(k,S);o.k=k;for(var x in o)if(typeof o[x]==='number')L[x]=(L[x]||0)+o[x];return o}).filter(function(o){return o.z});
+  var lvg=L.vg?L.vgd/L.vg:0,lm=L.m57?L.m57v/L.m57:0;
+  function radek(lbl,o){
+    var a=o.vg?o.vgd/o.vg:null,b=o.m57?o.m57v/o.m57:null,sal=(o.bez||0)-(o.enp||0);
+    return '<td class="l">'+lbl+'</td><td>'+(o.vg||0)+'</td><td>'+(o.vgd||0)+'</td><td>'+(o.vg?Math.round(100*a)+' %':'')+'</td><td class="'+(a==null?'':cls(a-lvg,0.03))+'">'+(a==null?'':znam(100*(a-lvg),0))+'</td>'+
+      '<td>'+(o.m57||0)+'</td><td>'+(o.m57v||0)+'</td><td>'+(o.m57?Math.round(100*b)+' %':'')+'</td><td class="'+(b==null?'':cls(b-lm,0.03))+'">'+(b==null?'':znam(100*(b-lm),0))+'</td>'+
+      '<td><b>'+(o.bez||0)+'</b></td><td>'+(o.bezvyr||0)+'</td><td>'+(o.enp||0)+'</td><td class="'+(sal>0?'pos':sal<0?'neg':'zero')+'">'+(sal>0?'+':'')+String(sal).replace('-','−')+'</td><td>'+(o.en||0)+'</td>';
+  }
+  var head='<tr><th class="l" rowspan="2">Tým</th><th class="c grp" colspan="4">Vede o gól ve 3. třetině</th><th class="c grp" colspan="4">Prohrává o gól v 57:00</th><th class="c grp" colspan="5">Bez brankáře od 55:00</th></tr>'+
+    '<tr><th title="Vedení o gól, po kterém ve 3. třetině padl další gól">Případy</th><th title="Další gól dal vedoucí tým">Další gól dal</th><th>%</th><th>± liga</th>'+
+    '<th>Případy</th><th>Vyrovnal</th><th>%</th><th>± liga</th><th title="Vstřelil bez vlastního brankáře na ledě">Gól bez brankáře</th><th>z toho vyrovnání</th><th title="Obdržel do vlastní prázdné branky">Obdržel do prázdné</th><th>Saldo</th><th title="Vstřelil do prázdné branky soupeře">Dal do prázdné</th></tr>';
+  rows.sort(function(a,b){return (b.vg?b.vgd/b.vg:0)-(a.vg?a.vgd/a.vg:0)});
+  h.push('<h3 class="kh" style="border-top:0;margin-top:var(--s-2);padding-top:0">Vedení a závěr zápasu <span class="muted">· '+sezTxt(S[0])+'–'+sezTxt(S[S.length-1])+' · liga: další gól dá vedoucí tým v '+Math.round(100*lvg)+' %, vyrovnání z 57:00 v '+Math.round(100*lm)+' %</span></h3>');
+  h.push('<div class="tblwrap"><table class="tt"><thead>'+head+'</thead><tbody>'+rows.map(function(o){return '<tr'+(klub&&o.k===klub?' class="sel"':'')+'>'+radek(tm(o.k),o)+'</tr>'}).join('')+'</tbody></table></div>');
+  if(klub){
+    h.push('<h3 class="kh">'+tm(klub)+' po sezónách</h3><div class="tblwrap"><table class="tt"><thead>'+head.replace('>Tým<','>Sezóna<')+'</thead><tbody>');
+    S.slice().reverse().forEach(function(s){var o=aSum(klub,[s]);if(o.z)h.push('<tr>'+radek(sezTxt(s),o)+'</tr>')});
+    h.push('</tbody></table></div>');
+  }
+  return h.join('');
+}
+
+/* --- 3. formace 5 na 5 --- */
+function aFormace(){
+  var S=aSezony(),F=aFaze(),klub=$('aKlub').value,min=+($('aMin')&&$('aMin').value||10),G={};
+  Object.keys(AN.trojice).forEach(function(k){
+    var p=k.split('|'),s=+p[0];
+    if(s<S[0]||s>S[S.length-1]||F.indexOf(p[1])<0||p[3]!==aForm||(klub&&p[2]!==klub))return;
+    var key=p[2]+'|'+p[4],o=G[key]||(G[key]={kod:p[2],ids:p[4].split(',').map(Number),gf:0,ga:0,sez:{}});
+    var v=AN.trojice[k];o.gf+=v[0];o.ga+=v[1];o.sez[s]=1;
   });
-  return Object.keys(T).map(function(k){return T[k]});
+  var arr=Object.keys(G).map(function(k){return G[k]}).filter(function(o){return o.gf+o.ga>=min});
+  arr.sort(function(a,b){return b.gf-a.gf||(b.gf-b.ga)-(a.gf-a.ga)});
+  var h=['<div class="seg seg-s">'+[['U','Útočné trojice'],['O','Obranné dvojice']].map(function(x){return '<button type="button" data-f="'+x[0]+'"'+(aForm===x[0]?' class="on"':'')+'>'+x[1]+'</button>'}).join('')+
+    '<label class="minl">Min. gólů na ledě <select id="aMin">'+[5,10,15,20,30].map(function(n){return '<option'+(n===min?' selected':'')+'>'+n+'</option>'}).join('')+'</select></label></div>'];
+  h.push('<h3 class="kh" style="border-top:0;margin-top:var(--s-2);padding-top:0">'+(aForm==='U'?'Útočné trojice':'Obranné dvojice')+' při hře 5 na 5 <span class="muted">· góly pro a proti s formací na ledě · '+sezTxt(S[0])+'–'+sezTxt(S[S.length-1])+' · '+arr.length+'</span></h3>');
+  if(!arr.length){h.push('<div class="empty">Žádná formace.</div>');return h.join('')}
+  h.push('<div class="tblwrap"><table><thead><tr><th class="l">Hráči</th><th class="l">Tým</th><th class="l">Sezóny</th><th>Góly pro</th><th>Proti</th><th>±</th><th>% pro</th></tr></thead><tbody>');
+  arr.slice(0,150).forEach(function(o){var d=o.gf-o.ga,ss=Object.keys(o.sez).map(Number).sort();
+    h.push('<tr><td class="l">'+o.ids.map(hrLink).join(' · ')+'</td><td class="l">'+tm(o.kod)+'</td><td class="l muted">'+(ss.length>1?sezTxt(ss[0])+'–'+sezTxt(ss[ss.length-1])+' ('+ss.length+')':sezTxt(ss[0]))+'</td><td><b>'+o.gf+'</b></td><td>'+o.ga+'</td><td class="'+(d>0?'pos':d<0?'neg':'zero')+'">'+(d>0?'+':'')+String(d).replace('-','−')+'</td><td class="muted">'+Math.round(100*o.gf/(o.gf+o.ga))+' %</td></tr>')});
+  h.push('</tbody></table></div>');
+  if(arr.length>150)h.push('<div class="muted small" style="margin-top:6px">Zobrazeno prvních 150 z '+arr.length+'.</div>');
+  return h.join('');
 }
-function pc0(a,b){return b?Math.round(100*a/b)+' %':''}
-function vz(p){return '<td data-x="'+(p[1])+'">'+(p[0]?p[1]+'/'+p[0]:'<span class="zero">0</span>')+'</td><td class="muted" data-x="'+(p[0]?p[1]/p[0]:-1)+'">'+pc0(p[1],p[0])+'</td>'}
-function gfga(p){var d=p[0]-p[1];return '<td data-x="'+d+'"><span'+(d>0?' class="pos"':d<0?' class="neg"':'')+'>'+p[0]+':'+p[1]+'</span></td>'}
-function srtTh(lbl,k,cls,colspan,tit){return '<th class="'+(cls||'')+'"'+(k?' data-k="'+k+'" data-t="n"':'')+(colspan?' colspan="'+colspan+'"':'')+(tit?' title="'+esc(tit)+'"':'')+'>'+lbl+'</th>'}
-function radky(arr,fn){return arr.map(function(o){var cells=fn(o);return '<tr>'+cells+'</tr>'}).join('')}
-function tSezona(){
-  return load(+$('tSez').value).then(function(j){
-    var f=$('tFaze').value;fillSel($('tFaze'),fazeOpts(j,'Všechny fáze'),tInit?f:'ZC');tInit=true;renderT();
-  }).catch(function(){$('tOut').innerHTML='<div class="empty">Sezónu se nepodařilo načíst.</div>'});
+
+/* --- 4. rozhodčí --- */
+function aRozhodci(){
+  var S=aSezony(),F=aFaze(),L=[0,0,0],R=[];
+  Object.keys(AN.rozhodci).forEach(function(jm){
+    var o=[0,0,0];S.forEach(function(s){F.forEach(function(f){var x=AN.rozhodci[jm][s]&&AN.rozhodci[jm][s][f];if(x){o[0]+=x[0];o[1]+=x[1];o[2]+=x[2]}})});
+    if(o[0]){R.push([jm,o]);L[0]+=o[0];L[1]+=o[1];L[2]+=o[2]}
+  });
+  var ld=L[0]?L[1]/L[0]:0,lh=L[0]?L[2]/L[0]:0,min=20;
+  R=R.filter(function(r){return r[1][0]>=min});
+  R.sort(function(a,b){return (b[1][1]+b[1][2])/b[1][0]-(a[1][1]+a[1][2])/a[1][0]});
+  var h=['<h3 class="kh" style="border-top:0;margin-top:var(--s-2);padding-top:0">Hlavní rozhodčí <span class="muted">· trestné minuty na zápas (tresty do 5 min) · '+sezTxt(S[0])+'–'+sezTxt(S[S.length-1])+' · min. '+min+' zápasů · liga: domácí '+des(ld)+', hosté '+des(lh)+'</span></h3>'];
+  h.push('<div class="tblwrap"><table><thead><tr><th class="l">Rozhodčí</th><th>Zápasy</th><th>Domácí</th><th>Hosté</th><th title="Hosté − domácí">Rozdíl</th><th>Celkem</th><th title="Celkem proti průměru ligy">± liga</th></tr></thead><tbody>');
+  R.forEach(function(r){var o=r[1],d=o[1]/o[0],a=o[2]/o[0],c=d+a-(ld+lh);
+    h.push('<tr><td class="l">'+esc(r[0])+'</td><td>'+o[0]+'</td><td>'+des(d)+'</td><td>'+des(a)+'</td><td>'+znam(a-d)+'</td><td><b>'+des(d+a)+'</b></td><td>'+znam(c)+'</td></tr>')});
+  h.push('</tbody></table></div>');
+  return h.join('');
 }
-var tInit=false;
-function renderT(){
-  var j=DATA[+$('tSez').value];if(!j){tSezona();return}
-  var f=$('tFaze').value;
-  var arr=tymyStat(j.zapasy.filter(function(z){return !f||z.faze===f}));
-  arr.sort(function(a,b){return b.v/b.z-a.v/a.z||a.kod.localeCompare(b.kod)});
-  var h=[];
-  // 1 průběh
-  h.push('<h3 class="kh" style="border-top:0;margin-top:0;padding-top:0">Průběh zápasů <span class="muted">· výhra i po prodloužení a nájezdech · V/Z = výhry z počtu zápasů</span></h3>');
-  h.push('<div class="tblwrap"><table class="srt tt"><thead><tr><th class="l nos" rowspan="2">Tým</th><th rowspan="2" data-k="z" data-t="n">Z</th><th rowspan="2" data-k="v" data-t="n">V</th>'+
-    '<th class="c grp" colspan="2">Dal 1. gól</th><th class="c grp" colspan="2">Obdržel 1. gól</th><th class="c grp" colspan="2">Vedl po 1. tř.</th><th class="c grp" colspan="2">Prohrával po 1. tř.</th><th class="c grp" colspan="2">Vedl po 2. tř.</th><th class="c grp" colspan="2">Prohrával po 2. tř.</th>'+
-    '<th rowspan="2" data-k="otoc" data-t="n" title="Prohrával a vyhrál">Otočené</th><th rowspan="2" data-k="ztrac" data-t="n" title="Vedl a prohrál">Ztracená vedení</th></tr><tr>');
-  ['d1','o1','ve1','pr1','ve2','pr2'].forEach(function(k){h.push(srtTh('V/Z',k+'n','')+srtTh('%',k+'p',''))});
-  h.push('</tr></thead><tbody>');
-  arr.forEach(function(o){
-    var ds=' data-z="'+o.z+'" data-v="'+o.v+'" data-otoc="'+o.otoc+'" data-ztrac="'+o.ztrac+'"';
-    ['d1','o1','ve1','pr1','ve2','pr2'].forEach(function(k){ds+=' data-'+k+'n="'+o[k][1]+'" data-'+k+'p="'+(o[k][0]?o[k][1]/o[k][0]:-1)+'"'});
-    h.push('<tr'+ds+'><td class="l">'+tm(o.kod)+'</td><td>'+o.z+'</td><td><b>'+o.v+'</b></td>'+vz(o.d1)+vz(o.o1)+vz(o.ve1)+vz(o.pr1)+vz(o.ve2)+vz(o.pr2)+
-      '<td>'+o.otoc+'</td><td>'+o.ztrac+'</td></tr>')});
-  h.push('</tbody></table></div>');
-  // 2 třetiny a minuty
-  h.push('<h3 class="kh">Góly podle třetin <span class="muted">· vstřelené:obdržené</span></h3>');
-  h.push('<div class="tblwrap"><table class="srt tt"><thead><tr><th class="l nos">Tým</th>'+srtTh('1. třetina','p1')+srtTh('2. třetina','p2')+srtTh('3. třetina','p3')+srtTh('Prodloužení','pp')+
-    srtTh('Odpověď do 2 min','odp','',0,'Vstřelil gól do 2 minut po obdrženém gólu')+srtTh('%','odpp')+srtTh('Inkasoval do 2 min','ink','',0,'Obdržel gól do 2 minut po vlastním gólu')+srtTh('%','inkp')+'</tr></thead><tbody>');
-  arr.forEach(function(o){
-    var P=o.per;
-    h.push('<tr data-p1="'+(P['1'][0]-P['1'][1])+'" data-p2="'+(P['2'][0]-P['2'][1])+'" data-p3="'+(P['3'][0]-P['3'][1])+'" data-pp="'+(P.P[0]-P.P[1])+'" data-odp="'+o.odp+'" data-odpp="'+(o.obdr?o.odp/o.obdr:-1)+'" data-ink="'+o.inkPo+'" data-inkp="'+(o.vstr?o.inkPo/o.vstr:-1)+'">'+
-      '<td class="l">'+tm(o.kod)+'</td>'+gfga(P['1'])+gfga(P['2'])+gfga(P['3'])+gfga(P.P)+
-      '<td>'+o.odp+'/'+o.obdr+'</td><td class="muted">'+pc0(o.odp,o.obdr)+'</td><td>'+o.inkPo+'/'+o.vstr+'</td><td class="muted">'+pc0(o.inkPo,o.vstr)+'</td></tr>')});
-  h.push('</tbody></table></div>');
-  h.push('<h3 class="kh">Góly po pěti minutách <span class="muted">· základní hrací doba, vstřelené:obdržené</span></h3>');
-  h.push('<div class="tblwrap"><table class="srt tt"><thead><tr><th class="l nos">Tým</th>');
-  for(var i=0;i<12;i++)h.push(srtTh((i*5)+'–'+(i*5+5),'b'+i));
-  h.push('</tr></thead><tbody>');
-  arr.forEach(function(o){var ds='';o.b.forEach(function(p,i){ds+=' data-b'+i+'="'+(p[0]-p[1])+'"'});
-    h.push('<tr'+ds+'><td class="l">'+tm(o.kod)+'</td>'+o.b.map(gfga).join('')+'</tr>')});
-  h.push('</tbody></table></div>');
-  // 3 hra bez brankáře
-  h.push('<h3 class="kh">Hra bez brankáře <span class="muted">· závěr 3. třetiny od 55:00, podle hráčů na ledě u gólů</span></h3>');
-  h.push('<div class="tblwrap"><table class="srt tt"><thead><tr><th class="l nos">Tým</th>'+
-    srtTh('Gól bez brankáře','bez','',0,'Tým vstřelil gól, když jeho brankář nebyl na ledě')+srtTh('z toho vyrovnání','bezvyr')+
-    srtTh('Obdržel do prázdné','enproti','',0,'Obdržel gól, když jeho brankář nebyl na ledě')+srtTh('Saldo','saldo','',0,'Gól bez brankáře − obdržel do prázdné')+
-    srtTh('Dal do prázdné','enpro','',0,'Vstřelil gól do prázdné branky soupeře')+srtTh('Soupeř bez brankáře','bezproti','',0,'Obdržel gól od soupeře hrajícího bez brankáře')+
-    srtTh('Neurčeno','neurc','',0,'Góly v závěru, u kterých zdroj neuvádí hráče na ledě')+'</tr></thead><tbody>');
-  arr.forEach(function(o){var sal=o.bez-o.enProti;
-    h.push('<tr data-bez="'+o.bez+'" data-bezvyr="'+o.bezVyr+'" data-enproti="'+o.enProti+'" data-saldo="'+sal+'" data-enpro="'+o.enPro+'" data-bezproti="'+o.bezProti+'" data-neurc="'+o.neurc+'">'+
-      '<td class="l">'+tm(o.kod)+'</td><td><b>'+o.bez+'</b></td><td>'+o.bezVyr+'</td><td>'+o.enProti+'</td><td class="'+(sal>0?'pos':sal<0?'neg':'zero')+'">'+(sal>0?'+':'')+String(sal).replace('-','−')+'</td><td>'+o.enPro+'</td><td>'+o.bezProti+'</td><td'+(o.neurc?'':' class="zero"')+'>'+o.neurc+'</td></tr>')});
-  h.push('</tbody></table></div>');
-  $('tOut').innerHTML=arr.length?h.join(''):'<div class="empty">Žádné zápasy.</div>';
-}
-$('tSez').onchange=tSezona;$('tFaze').onchange=renderT;
+
+$('aOut').addEventListener('click',function(e){
+  var b=e.target.closest('button[data-p]');if(b){aPohled=b.dataset.p;renderA();return}
+  b=e.target.closest('button[data-tr]');if(b){aTr=+b.dataset.tr;renderA();return}
+  b=e.target.closest('button[data-f]');if(b){aForm=b.dataset.f;renderA();return}
+});
+$('aOut').addEventListener('change',function(e){if(e.target.id==='aMin')renderA()});
+['aOd','aDo','aFaze','aKlub'].forEach(function(id){$(id).onchange=renderA});
+
 
 /* ---------- Souvislosti (docs/zapasy/kontext/<rok>.json, počítá zapisy_kontext.py) ---------- */
 var KON={},KONL={};
@@ -638,7 +690,7 @@ Promise.all([fetch('zapasy/index.json').then(function(r){return r.json()}),fetch
   var opts=sez.map(function(s){return [s,sezTxt(s)]});
   var m=location.hash.match(/z=(\d+)&s=(\d+)/);
   var s0=m&&sez.indexOf(+m[2])>=0?+m[2]:sez[0];
-  fillSel($('zSez'),opts,s0);fillSel($('bSez'),opts,sez[0]);fillSel($('tSez'),opts,sez[0]);
+  fillSel($('zSez'),opts,s0);fillSel($('bSez'),opts,sez[0]);
   if(INDEX.vygenerovano){var d=new Date(INDEX.vygenerovano);$('updated').textContent='Data z hokej.cz · aktualizace '+d.toLocaleDateString('cs-CZ')}
   zSezona(s0,m?+m[1]:null);
 }).catch(function(){$('zDet').innerHTML='<div class="empty">Data se nepodařilo načíst.</div>'});
