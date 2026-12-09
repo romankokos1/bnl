@@ -1,6 +1,6 @@
 # Kontrola zápisů
 
-Vygenerováno 2026-12-09 21:43 UTC.
+Vygenerováno 2026-12-09 21:51 UTC.
 
 Sezóna = rok začátku. „Brankář při gólu“: podle seznamu hráčů na ledě u inkasovaného gólu (bez rozhodujícího nájezdu). „Bez brankáře“ = na ledě nebyl žádný brankář soupisky (prázdná branka), „neurčeno“ = zdroj seznam neuvádí.
 
@@ -33,6 +33,15 @@ Sezóna = rok začátku. „Brankář při gólu“: podle seznamu hráčů na l
 | 2004/05 | 410 | 0 | 410 | 0 | 100 % | 100 % | 100 % | 100 % | 100 % | 2136 | 56 | 0 | 0 % |
 | 2003/04 | 415 | 0 | 415 | 0 | 99 % | 99 % | 99 % | 99 % | 100 % | 2113 | 48 | 1 | 0 % |
 | 2002/03 | 410 | 0 | 410 | 0 | 99 % | 99 % | 100 % | 100 % | 99 % | 2109 | 135 | 12 | 0 % |
+| 2001/02 | 405 | 0 | 405 | 0 | 100 % | 100 % | 100 % | 100 % | 100 % | 2292 | 59 | 0 | 0 % |
+| 2000/01 | 407 | 0 | 407 | 0 | 100 % | 100 % | 100 % | 100 % | 100 % | 2197 | 58 | 0 | 0 % |
+| 1999/00 | 391 | 0 | 391 | 0 | 100 % | 100 % | 100 % | 100 % | 100 % | 2173 | 41 | 0 | 0 % |
+| 1998/99 | 399 | 0 | 399 | 0 | 100 % | 98 % | 100 % | 100 % | 100 % | 2092 | 119 | 2 | 0 % |
+| 1997/98 | 402 | 0 | 402 | 0 | 100 % | 97 % | 100 % | 99 % | 100 % | 2341 | 55 | 1 | 0 % |
+| 1996/97 | 403 | 0 | 403 | 0 | 100 % | 95 % | 100 % | 100 % | 97 % | 2377 | 56 | 69 | 0 % |
+| 1995/96 | 352 | 0 | 352 | 0 | 99 % | 99 % | 99 % | 99 % | 100 % | 2134 | 74 | 0 | 0 % |
+| 1994/95 | 304 | 0 | 304 | 0 | 99 % | 98 % | 100 % | 100 % | 100 % | 1887 | 56 | 0 | 0 % |
+| 1993/94 | 313 | 0 | 313 | 0 | 98 % | 95 % | 98 % | 99 % | 100 % | 1961 | 93 | 8 | 0 % |
 
 ## Fáze soutěže podle sezón
 
@@ -63,6 +72,15 @@ Sezóna = rok začátku. „Brankář při gólu“: podle seznamu hráčů na l
 | 2004/05 | 364 | 41 | 0 | 5 | 0 | 0 |
 | 2003/04 | 364 | 44 | 0 | 7 | 0 | 0 |
 | 2002/03 | 364 | 39 | 0 | 7 | 0 | 0 |
+| 2001/02 | 364 | 36 | 0 | 5 | 0 | 0 |
+| 2000/01 | 364 | 37 | 0 | 6 | 0 | 0 |
+| 1999/00 | 364 | 23 | 0 | 4 | 0 | 0 |
+| 1998/99 | 364 | 28 | 0 | 7 | 0 | 0 |
+| 1997/98 | 364 | 31 | 0 | 7 | 0 | 0 |
+| 1996/97 | 364 | 27 | 0 | 12 | 0 | 0 |
+| 1995/96 | 280 | 48 | 0 | 24 | 0 | 0 |
+| 1994/95 | 264 | 28 | 12 | 0 | 0 | 0 |
+| 1993/94 | 264 | 29 | 8 | 12 | 0 | 0 |
 
 ## Zápasy, které nesedí
 
@@ -259,3 +277,144 @@ Sezóna = rok začátku. „Brankář při gólu“: podle seznamu hráčů na l
 - [17404](https://www.hokej.cz/zapas/17404) třetiny = skóre: třetiny 1:3
 - [19327](https://www.hokej.cz/zapas/19327) soupisky: nalezeno 0 týmů
 - [19327](https://www.hokej.cz/zapas/19327) skóre uvedeno: zápis neuvádí skóre
+
+### 2000/01 (1)
+
+- [6715](https://www.hokej.cz/zapas/6715) třetiny = skóre: třetiny 4:4
+
+### 1998/99 (8)
+
+- [231121](https://www.hokej.cz/zapas/231121) třetiny = skóre: třetiny 1:2
+- [231861](https://www.hokej.cz/zapas/231861) třetiny = skóre: třetiny 1:2
+- [231821](https://www.hokej.cz/zapas/231821) třetiny = skóre: třetiny 1:1
+- [231941](https://www.hokej.cz/zapas/231941) třetiny = skóre: třetiny 3:1
+- [234111](https://www.hokej.cz/zapas/234111) třetiny = skóre: třetiny 3:0
+- [235341](https://www.hokej.cz/zapas/235341) třetiny = skóre: třetiny 6:3
+- [235291](https://www.hokej.cz/zapas/235291) třetiny = skóre: třetiny 3:2
+- [235981](https://www.hokej.cz/zapas/235981) třetiny = skóre: třetiny 2:3
+
+### 1997/98 (20)
+
+- [220721](https://www.hokej.cz/zapas/220721) třetiny = skóre: třetiny 2:2
+- [226631](https://www.hokej.cz/zapas/226631) kontrola proběhla: IndexError: list index out of range
+- [227161](https://www.hokej.cz/zapas/227161) góly = skóre: góly 2:4, skóre 2:5
+- [227431](https://www.hokej.cz/zapas/227431) třetiny = skóre: třetiny 5:4
+- [221761](https://www.hokej.cz/zapas/221761) třetiny = skóre: třetiny 0:3
+- [222381](https://www.hokej.cz/zapas/222381) A hráčů = zápis (dom): soupiska 2, zápis 3
+- [222531](https://www.hokej.cz/zapas/222531) třetiny = skóre: třetiny 4:1
+- [223171](https://www.hokej.cz/zapas/223171) A hráčů = zápis (dom): soupiska 2, zápis 3
+- [223181](https://www.hokej.cz/zapas/223181) třetiny = skóre: třetiny 0:0
+- [223311](https://www.hokej.cz/zapas/223311) třetiny = skóre: třetiny 1:2
+- [226661](https://www.hokej.cz/zapas/226661) třetiny = skóre: třetiny 0:0
+- [226781](https://www.hokej.cz/zapas/226781) třetiny = skóre: třetiny 4:3
+- [227261](https://www.hokej.cz/zapas/227261) třetiny = skóre: třetiny 5:1
+- [227991](https://www.hokej.cz/zapas/227991) A hráčů = zápis (dom): soupiska 7, zápis 8
+- [228161](https://www.hokej.cz/zapas/228161) G hráčů = zápis (dom): soupiska 3, zápis 0
+- [228161](https://www.hokej.cz/zapas/228161) A hráčů = zápis (dom): soupiska 2, zápis 0
+- [231001](https://www.hokej.cz/zapas/231001) třetiny = skóre: třetiny 6:4
+- [231481](https://www.hokej.cz/zapas/231481) třetiny = skóre: třetiny 2:2
+- [232181](https://www.hokej.cz/zapas/232181) G hráčů = zápis (hos): soupiska 8, zápis 9
+- [232181](https://www.hokej.cz/zapas/232181) střelec s ID: 1 gólů bez ID střelce
+
+### 1996/97 (26)
+
+- [210731](https://www.hokej.cz/zapas/210731) třetiny = skóre: třetiny 5:2
+- [219571](https://www.hokej.cz/zapas/219571) třetiny = skóre: třetiny 3:2
+- [219811](https://www.hokej.cz/zapas/219811) třetiny = skóre: třetiny 4:2
+- [219931](https://www.hokej.cz/zapas/219931) třetiny = skóre: třetiny 2:1
+- [220781](https://www.hokej.cz/zapas/220781) třetiny = skóre: třetiny 6:4
+- [220931](https://www.hokej.cz/zapas/220931) třetiny = skóre: třetiny 2:3
+- [222251](https://www.hokej.cz/zapas/222251) třetiny = skóre: třetiny 4:3
+- [222251](https://www.hokej.cz/zapas/222251) G hráčů = zápis (hos): soupiska 3, zápis 4
+- [222251](https://www.hokej.cz/zapas/222251) střelec s ID: 1 gólů bez ID střelce
+- [222271](https://www.hokej.cz/zapas/222271) třetiny = skóre: třetiny 2:0
+- [222291](https://www.hokej.cz/zapas/222291) třetiny = skóre: třetiny 9:2
+- [235891](https://www.hokej.cz/zapas/235891) třetiny = skóre: třetiny 5:4
+- [236401](https://www.hokej.cz/zapas/236401) třetiny = skóre: třetiny 6:4
+- [244861](https://www.hokej.cz/zapas/244861) třetiny = skóre: třetiny 2:4
+- [239701](https://www.hokej.cz/zapas/239701) třetiny = skóre: třetiny 4:2
+- [236741](https://www.hokej.cz/zapas/236741) třetiny = skóre: třetiny 1:5
+- [244971](https://www.hokej.cz/zapas/244971) třetiny = skóre: třetiny 6:4
+- [239761](https://www.hokej.cz/zapas/239761) třetiny = skóre: třetiny 2:0
+- [236801](https://www.hokej.cz/zapas/236801) třetiny = skóre: třetiny 7:1
+- [236521](https://www.hokej.cz/zapas/236521) A hráčů = zápis (dom): soupiska 5, zápis 6
+- [244651](https://www.hokej.cz/zapas/244651) třetiny = skóre: třetiny 5:1
+- [236551](https://www.hokej.cz/zapas/236551) třetiny = skóre: třetiny 2:3
+- [245321](https://www.hokej.cz/zapas/245321) góly = skóre: góly 3:3, skóre 3:4
+- [245321](https://www.hokej.cz/zapas/245321) G hráčů = zápis (hos): soupiska 4, zápis 3
+- [245351](https://www.hokej.cz/zapas/245351) góly = skóre: góly 4:4, skóre 5:4
+- [245351](https://www.hokej.cz/zapas/245351) G hráčů = zápis (dom): soupiska 5, zápis 4
+
+### 1995/96 (11)
+
+- [211811](https://www.hokej.cz/zapas/211811) třetiny = skóre: třetiny 1:0
+- [211801](https://www.hokej.cz/zapas/211801) třetiny = skóre: třetiny 6:5
+- [212041](https://www.hokej.cz/zapas/212041) třetiny = skóre: třetiny 0:1
+- [221611](https://www.hokej.cz/zapas/221611) neznámý stav zápasu „Kontumováno“
+- [221611](https://www.hokej.cz/zapas/221611) góly = skóre: góly 2:6, skóre 0:5
+- [221611](https://www.hokej.cz/zapas/221611) třetiny = skóre: třetiny 2:6
+- [232661](https://www.hokej.cz/zapas/232661) góly = skóre: góly 4:5, skóre 4:6
+- [232661](https://www.hokej.cz/zapas/232661) G hráčů = zápis (hos): soupiska 6, zápis 5
+- [232661](https://www.hokej.cz/zapas/232661) A hráčů = zápis (hos): soupiska 8, zápis 7
+- [233741](https://www.hokej.cz/zapas/233741) neznámý stav zápasu „Kontumováno“
+- [233741](https://www.hokej.cz/zapas/233741) kontrola proběhla: IndexError: list index out of range
+
+### 1994/95 (15)
+
+- [211031](https://www.hokej.cz/zapas/211031) neznámý stav zápasu „Kontumováno“
+- [211031](https://www.hokej.cz/zapas/211031) góly = skóre: góly 1:3, skóre 0:5
+- [211031](https://www.hokej.cz/zapas/211031) třetiny = skóre: třetiny 1:3
+- [228471](https://www.hokej.cz/zapas/228471) třetiny = skóre: třetiny 1:1
+- [228481](https://www.hokej.cz/zapas/228481) neznámý stav zápasu „Kontumováno“
+- [228481](https://www.hokej.cz/zapas/228481) góly = skóre: góly 3:6, skóre 0:5
+- [228481](https://www.hokej.cz/zapas/228481) třetiny = skóre: třetiny 3:6
+- [229091](https://www.hokej.cz/zapas/229091) góly = skóre: góly 7:3, skóre 8:3
+- [229091](https://www.hokej.cz/zapas/229091) G hráčů = zápis (dom): soupiska 8, zápis 7
+- [229091](https://www.hokej.cz/zapas/229091) A hráčů = zápis (dom): soupiska 13, zápis 11
+- [229221](https://www.hokej.cz/zapas/229221) góly = skóre: góly 4:4, skóre 4:5
+- [229221](https://www.hokej.cz/zapas/229221) G hráčů = zápis (hos): soupiska 5, zápis 4
+- [229221](https://www.hokej.cz/zapas/229221) A hráčů = zápis (hos): soupiska 7, zápis 6
+- [229551](https://www.hokej.cz/zapas/229551) třetiny = skóre: třetiny 1:1
+- [229701](https://www.hokej.cz/zapas/229701) třetiny = skóre: třetiny 8:2
+
+### 1993/94 (39)
+
+- [211331](https://www.hokej.cz/zapas/211331) G hráčů = zápis (dom): soupiska 2, zápis 3
+- [215051](https://www.hokej.cz/zapas/215051) třetiny = skóre: třetiny 7:3
+- [215111](https://www.hokej.cz/zapas/215111) třetiny = skóre: třetiny 1:3
+- [215171](https://www.hokej.cz/zapas/215171) góly = skóre: góly 0:8, skóre 0:9
+- [215171](https://www.hokej.cz/zapas/215171) třetiny = skóre: třetiny 0:5
+- [215171](https://www.hokej.cz/zapas/215171) G hráčů = zápis (hos): soupiska 5, zápis 8
+- [215161](https://www.hokej.cz/zapas/215161) třetiny = skóre: třetiny 6:2
+- [215241](https://www.hokej.cz/zapas/215241) třetiny = skóre: třetiny 1:2
+- [215351](https://www.hokej.cz/zapas/215351) třetiny = skóre: třetiny 3:4
+- [215611](https://www.hokej.cz/zapas/215611) třetiny = skóre: třetiny 5:5
+- [215821](https://www.hokej.cz/zapas/215821) góly = skóre: góly 3:1, skóre 3:2
+- [215821](https://www.hokej.cz/zapas/215821) G hráčů = zápis (hos): soupiska 2, zápis 1
+- [215821](https://www.hokej.cz/zapas/215821) A hráčů = zápis (hos): soupiska 2, zápis 1
+- [215861](https://www.hokej.cz/zapas/215861) góly = skóre: góly 3:4, skóre 4:4
+- [215861](https://www.hokej.cz/zapas/215861) G hráčů = zápis (dom): soupiska 4, zápis 3
+- [215861](https://www.hokej.cz/zapas/215861) A hráčů = zápis (dom): soupiska 7, zápis 6
+- [216241](https://www.hokej.cz/zapas/216241) A hráčů = zápis (hos): soupiska 7, zápis 8
+- [216311](https://www.hokej.cz/zapas/216311) třetiny = skóre: třetiny 3:6
+- [216421](https://www.hokej.cz/zapas/216421) góly = skóre: góly 6:3, skóre 6:4
+- [216421](https://www.hokej.cz/zapas/216421) třetiny = skóre: třetiny 6:3
+- [216421](https://www.hokej.cz/zapas/216421) G hráčů = zápis (hos): soupiska 4, zápis 3
+- [219211](https://www.hokej.cz/zapas/219211) třetiny = skóre: třetiny 2:0
+- [219251](https://www.hokej.cz/zapas/219251) třetiny = skóre: třetiny 7:6
+- [219241](https://www.hokej.cz/zapas/219241) třetiny = skóre: třetiny 2:3
+- [219631](https://www.hokej.cz/zapas/219631) neznámý stav zápasu „Kontumováno“
+- [219631](https://www.hokej.cz/zapas/219631) góly = skóre: góly 2:4, skóre 0:5
+- [219631](https://www.hokej.cz/zapas/219631) třetiny = skóre: třetiny 2:4
+- [220211](https://www.hokej.cz/zapas/220211) G hráčů = zápis (hos): soupiska 4, zápis 5
+- [220211](https://www.hokej.cz/zapas/220211) A hráčů = zápis (hos): soupiska 8, zápis 9
+- [220021](https://www.hokej.cz/zapas/220021) A hráčů = zápis (hos): soupiska 8, zápis 10
+- [220481](https://www.hokej.cz/zapas/220481) třetiny = skóre: třetiny 5:5
+- [220421](https://www.hokej.cz/zapas/220421) třetiny = skóre: třetiny 1:1
+- [220511](https://www.hokej.cz/zapas/220511) třetiny = skóre: třetiny 2:2
+- [219991](https://www.hokej.cz/zapas/219991) třetiny = skóre: třetiny 3:3
+- [220491](https://www.hokej.cz/zapas/220491) G hráčů = zápis (dom): soupiska 5, zápis 6
+- [220491](https://www.hokej.cz/zapas/220491) A hráčů = zápis (dom): soupiska 5, zápis 7
+- [220541](https://www.hokej.cz/zapas/220541) G hráčů = zápis (dom): soupiska 3, zápis 5
+- [220541](https://www.hokej.cz/zapas/220541) A hráčů = zápis (dom): soupiska 5, zápis 9
+- [220371](https://www.hokej.cz/zapas/220371) G hráčů = zápis (hos): soupiska 1, zápis 2
