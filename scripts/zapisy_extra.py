@@ -49,7 +49,8 @@ extra/stridani.json [[id, rok, dt, fáze, kód, strana, odešel, přišel, čas,
                       obdržel druhý, výsledek V/P, další zápas odešlého: [dt, chytal od začátku 1/0/null, zákroky,
                       obdržel] | null], …]
 Do docs/zapasy/hraci_body/<rok>.json přidává "b": {ID brankáře: [i, strana, čas, zákroky, obdržel, rozhodnutí, …]}
-                    rozhodnutí 1 V, 2 P, 3 PP, 0 bez rozhodnutí, 9 neurčeno (podle rozhodnuti.json)
+                    rozhodnutí 1 V, 2 P, 3 PP, 4 R (remíza), 0 bez rozhodnutí, 9 neurčeno (podle rozhodnuti.json)
+Remízy (do sezóny 2005/06) jsou ve všech souborech; skóre je pak stejné, manko 0, vítězný gól není.
 extra/brankari.json {ID brankáře: {rok: [kódy klubů, zápasy, zákroky, obdržel]}}  základní část
 """
 import json
@@ -98,6 +99,8 @@ def poradi_sezony(zz):
     data, out = [], {k: [] for k in tymy}
 
     def body(z, s):
+        if z["skore"][0] == z["skore"][1]:
+            return 1   # remíza (do 2005/06)
         w = 0 if z["skore"][0] > z["skore"][1] else 1
         pr = z["konec"] in ("P", "SN")
         return (2 if pr else 3) if s == w else (1 if pr else 0)
@@ -159,10 +162,10 @@ def main():
         d = json.loads(f.read_text("utf-8"))
         sezony.append(d["sezona"])
         for z in d["zapasy"]:
-            if z["faze"] in LIGA and z["skore"] and z["skore"][0] != z["skore"][1]:
+            if z["faze"] in LIGA and z["skore"] and None not in z["skore"]:
                 z["_sez"] = d["sezona"]
                 vse.append(z)
-            elif z["faze"] == "OU" and z["skore"] and z["skore"][0] != z["skore"][1]:
+            elif z["faze"] == "OU" and z["skore"] and None not in z["skore"]:
                 z["_sez"] = d["sezona"]
                 ou.append(z)
     vse.sort(key=lambda z: (z["dt"] or "", z["cas"] or "", z["id"]))
@@ -186,7 +189,7 @@ def main():
         sez, faze = z["_sez"], z["faze"]
         kod = [z["d"][0], z["h"][0]]
         gl = goly(z)
-        w = 0 if z["skore"][0] > z["skore"][1] else 1
+        w = None if z["skore"][0] == z["skore"][1] else 0 if z["skore"][0] > z["skore"][1] else 1   # None = remíza
         BR = [{b[0] for b in z["brankari"][s]} if len(z["brankari"]) > s else set() for s in (0, 1)]
         hr = [[h for h in z["hraci"][s] if not h[16] and h[0]] if len(z["hraci"]) > s else [] for s in (0, 1)]
 
@@ -195,15 +198,16 @@ def main():
         manko = 0
         cas_vyr, cas_gwg = None, None
         gwg_idx = None
-        wg = [g for g in gl if g[1] == w]
-        if len(wg) > z["skore"][1 - w]:
+        wg = [g for g in gl if g[1] == w] if w is not None else []
+        if w is not None and len(wg) > z["skore"][1 - w]:
             gwg_idx = id(wg[z["skore"][1 - w]])
             cas_gwg = wg[z["skore"][1 - w]][0]
         stav_pred = []
         for g in gl:
             stav_pred.append((st[0], st[1]))
             st[g[1]] += 1
-            manko = max(manko, st[1 - w] - st[w])
+            if w is not None:
+                manko = max(manko, st[1 - w] - st[w])
             if st[0] == st[1] and cas_gwg is not None and g[0] <= cas_gwg:
                 cas_vyr = g[0]
         if manko == 0:
@@ -530,7 +534,9 @@ def main():
                 start = urci_start(br, gl, s)
             for b in br:
                 rk = 0
-                if r:
+                if z["skore"][0] == z["skore"][1]:
+                    rk = 4 if len(br) == 1 else 9   # remíza; při střídání neurčeno
+                elif r:
                     if b[0] == r.get("V"):
                         rk = 1
                     elif b[0] == r.get("P"):
@@ -548,9 +554,9 @@ def main():
                 for g in gl:
                     if g[0] <= t:
                         stav[g[1]] += 1
-                w = 0 if z["skore"][0] > z["skore"][1] else 1
+                w = None if z["skore"][0] == z["skore"][1] else 0 if z["skore"][0] > z["skore"][1] else 1
                 stridani.append([z["id"], z["_sez"], z["dt"], z["faze"], z["d" if s == 0 else "h"][0], s, prv[0], dru[0], t,
-                                 [stav[s], stav[1 - s]], prv[4], dru[3], dru[4], "V" if w == s else "P", i])
+                                 [stav[s], stav[1 - s]], prv[4], dru[3], dru[4], "R" if w is None else "V" if w == s else "P", i])
     # další zápas odešlého brankáře
     for x in stridani:
         hist = brank_hist[x[6]]
@@ -585,6 +591,8 @@ def delka(z, gl):
     """Délka zápasu v sekundách bez nájezdů (stejně jako zapisy_kontext.py)."""
     if z["konec"] == "":
         return 3600
+    if z["konec"] == "P" and z["skore"][0] == z["skore"][1]:
+        return 3900   # remíza po prodloužení (do 2005/06)
     if z["konec"] == "P" and gl:
         return max(3600, gl[-1][0])
     if z["konec"] == "SN":
