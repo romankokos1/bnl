@@ -31,6 +31,12 @@ extra/toi/<rok>.json  {ID: [i, čas na ledě, v přesilovce, v oslabení, …]} 
 extra/rekordy.json  [[i, čas prvního gólu, nejrychlejší 2 góly týmu [strana, rozpětí, čas], nejrychlejší 3 góly,
                       nejvíc gólů týmu ve třetině [strana, třetina, góly], střely na branku [d, h], trestné minuty [d, h],
                       délka prodloužení do gólu (s), nejvíc zákroků brankáře [ID, zákroky, strana]], …]
+extra/cisla.json    [[rok, fáze, kód, ID, číslo dresu, zápasy, G, A], …]  hráči v poli
+extra/pust.json     {"t": [[kód, sekundy, od data, do data, od id, do id, běží 1/0], …],
+                     "b": [[ID brankáře, kód, sekundy, od data, do data, běží 1/0], …]}  nejdelší doba bez gólu
+                    týmu (vstřeleného) a brankáře (obdrženého), napříč zápasy; 150 nejdelších ukončených + běžící
+tymy.json navíc "pp" / "sh": góly v přesilovce / obdržené v oslabení podle sekund od začátku trestu
+                    [0–20, 20–40, 40–60, 60–80, 80–100, 100–120, 120+], "pt": {typ gólu: počet} v přesilovce
 extra/soupisky.json {rok: {fáze: {kód: [[ID, zápasy, G, A], …]}}}
 extra/vs.json       {ID hráče: {kód soupeře: [zápasy, G, A]}}
 extra/sb.json       {ID brankáře: {ID střelce: góly}}   brankář v bráně při gólu podle seznamu hráčů na ledě
@@ -59,7 +65,7 @@ LIGA = ("ZC", "PO")
 # hráč
 H = ["z", "g", "a", "a1", "vyr", "ved", "nav", "sniz", "gwg", "t3", "z55", "ot", "pp", "sh", "en", "ts",
      "gf", "ga", "ppgf", "ppga", "shgf", "shga", "toi", "pptoi", "shtoi", "ztoi", "tr", "pim", "trga",
-     "kgf", "kga", "otgf", "otga", "ota"]
+     "kgf", "kga", "otgf", "otga", "ota", "ppa"]
 HI = {k: i for i, k in enumerate(H)}
 # tým
 T = ["z", "gf", "ga", "ppgf", "ppga", "shgf", "shga", "kgf", "kga", "otgf", "otga"]
@@ -148,7 +154,7 @@ def poradi_sezony(zz):
 
 
 def main():
-    sezony, vse = [], []
+    sezony, vse, ou = [], [], []
     for f in sorted(OUT.glob("[0-9][0-9][0-9][0-9].json")):
         d = json.loads(f.read_text("utf-8"))
         sezony.append(d["sezona"])
@@ -156,6 +162,9 @@ def main():
             if z["faze"] in LIGA and z["skore"] and z["skore"][0] != z["skore"][1]:
                 z["_sez"] = d["sezona"]
                 vse.append(z)
+            elif z["faze"] == "OU" and z["skore"] and z["skore"][0] != z["skore"][1]:
+                z["_sez"] = d["sezona"]
+                ou.append(z)
     vse.sort(key=lambda z: (z["dt"] or "", z["cas"] or "", z["id"]))
     rozh = json.loads((OUT / "rozhodnuti.json").read_text("utf-8")) if (OUT / "rozhodnuti.json").exists() else {}
 
@@ -163,6 +172,7 @@ def main():
     tymy = defaultdict(lambda: defaultdict(dict))
     hraci = defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: {"t": [0] * len(T), "h": {}, "p": {}, "d": defaultdict(int),
                                                                               "u": defaultdict(lambda: [0, 0]), "o": defaultdict(lambda: [0, 0])})))
+    cisla = defaultdict(lambda: [0, 0, 0])
     toi_rows = defaultdict(lambda: defaultdict(list))   # rok -> ID -> [(id zápasu, toi, pp, sh)] základní část
     rekordy = []
     soup = defaultdict(lambda: defaultdict(lambda: defaultdict(dict)))
@@ -237,7 +247,8 @@ def main():
 
         # ---------- tým: časy gólů, reakce ----------
         for s in (0, 1):
-            x = tymy[kod[s]][sez].setdefault(faze, {"c": [0] * 13, "o": [0] * 13, "r": [0] * 6, "t": [0] * 6})
+            x = tymy[kod[s]][sez].setdefault(faze, {"c": [0] * 13, "o": [0] * 13, "r": [0] * 6, "t": [0] * 6,
+                                                         "pp": [0] * 7, "sh": [0] * 7, "pt": defaultdict(int)})
             posl_v, posl_o = None, None
             for g in gl:
                 if g[6] in ("1", "2", "3"):
@@ -278,6 +289,10 @@ def main():
             if not kandidati:
                 continue
             a = min(kandidati, key=lambda a: a[2])
+            b_ = min(6, max(0, g[0] - a[2]) // 20)
+            tymy[kod[g[1]]][sez][faze]["pp"][b_] += 1
+            tymy[kod[o]][sez][faze]["sh"][b_] += 1
+            tymy[kod[g[1]]][sez][faze]["pt"][g[4].strip()] += 1
             a[5] += 1
             if a[4] == 2 or (a[4] == 4 and (a[5] == 2 or g[0] >= a[2] + 120)):
                 a[3] = g[0]
@@ -375,6 +390,8 @@ def main():
                     r[HI["a1"]] += 1
                 if g[6] == "P":
                     r[HI["ota"]] += 1
+                if sl == "PP":
+                    r[HI["ppa"]] += 1
                 soup[sez][faze][kod[s]].setdefault(a, [0, 0, 0])[2] += 1
                 vs[a][kod[o]][2] += 1
                 gp[(s, a)][1] += 1
@@ -430,6 +447,11 @@ def main():
         for s in (0, 1):
             for h in hr[s]:
                 u["z"][h[0]].append(i * 2 + s)
+                x = gp.get((s, h[0]), [0, 0, 0])
+                c_ = cisla[(sez, faze, kod[s], h[0], str(h[1] or "").strip())]
+                c_[0] += 1
+                c_[1] += x[0]
+                c_[2] += x[1]
                 if faze == "ZC":
                     if h[3] is not None:
                         toi_rows[sez][h[0]].append((z["id"], h[3], h[4] or 0, h[5] or 0))
@@ -553,8 +575,73 @@ def main():
         idx = zc_idx.get(sez, {})
         dump(EX / "toi" / f"{sez}.json", {pid: [v for r in rows if r[0] in idx for v in (idx[r[0]], r[1], r[2], r[3])] for pid, rows in hh.items()})
     dump(EX / "rekordy.json", rekordy)
+    dump(EX / "cisla.json", [[k[0], k[1], k[2], k[3], k[4]] + v for k, v in cisla.items() if k[4]])
+    dump(EX / "pust.json", pust(sorted(vse + ou, key=lambda z: (z["dt"] or "", z["cas"] or "", z["id"]))))
 
     print(f"Extra: {len(lite)} zápasů, {sum(len(v) for v in serie.values())} hráčských sezón v sériích, {len(stridani)} střídání brankářů")
+
+
+def delka(z, gl):
+    """Délka zápasu v sekundách bez nájezdů (stejně jako zapisy_kontext.py)."""
+    if z["konec"] == "":
+        return 3600
+    if z["konec"] == "P" and gl:
+        return max(3600, gl[-1][0])
+    if z["konec"] == "SN":
+        return 3900
+    return None
+
+
+def pust(zapasy):
+    """Nejdelší doba týmu bez vstřeleného gólu a brankáře bez obdrženého gólu, napříč zápasy (i sezónami).
+    Brankář: jen zápasy, které odchytal sám; střídání nebo chybějící hráči na ledě sérii přeruší (neurčeno)."""
+    tym, br = {}, {}          # klíč -> [sekundy | None, od dt, od id]
+    hotove_t, hotove_b = [], []
+    posl = {}
+    for z in zapasy:
+        gl = goly(z)
+        kon = delka(z, gl)
+        kod = [z["d"][0], z["h"][0]]
+        for s in (0, 1):
+            k = kod[s]
+            posl[k] = (z["dt"], z["id"], z["_sez"])
+            vl = [g[0] for g in gl if g[1] == s]
+            st = tym.get(k)
+            if kon is None:
+                tym[k] = None
+            elif vl:
+                if st and st[0] is not None:
+                    hotove_t.append([k, st[0] + vl[0], st[1], z["dt"], st[2], z["id"], 0])
+                tym[k] = [kon - vl[-1], z["dt"], z["id"]]
+            elif st and st[0] is not None:
+                st[0] += kon
+            else:
+                tym[k] = None
+            chytali = [b for b in (z["brankari"][s] if len(z["brankari"]) > s else []) if not b[7] and (b[2] or 0) > 0]
+            if len(chytali) != 1 or any(g[8] is None for g in gl if g[1] == 1 - s):
+                for b in chytali:
+                    br[b[0]] = None
+                continue
+            b = chytali[0]
+            ga = [g[0] for g in gl if g[1] == 1 - s and b[0] in g[8]]
+            sb_ = br.get(b[0])
+            if not ga:
+                if sb_ is not None:
+                    sb_[0] += b[2]
+                    sb_[3] = k
+                    sb_[4] = z["dt"]
+                    sb_[5] = z["_sez"]
+            else:
+                if sb_ is not None:
+                    hotove_b.append([b[0], k, sb_[0] + ga[0], sb_[1], z["dt"], 0])
+                br[b[0]] = [max(0, b[2] - ga[-1]), z["dt"], z["id"], k, z["dt"], z["_sez"]]
+    # běžící jen u týmů a brankářů, kteří hráli v poslední sezóně
+    akt = max(z["_sez"] for z in zapasy)
+    bezi_t = [[k, v[0], v[1], posl[k][0], v[2], posl[k][1], 1] for k, v in tym.items() if v and v[0] is not None and posl[k][2] == akt]
+    bezi_b = [[p, v[3], v[0], v[1], v[4], 1] for p, v in br.items() if v and v[0] > 0 and v[5] == akt]
+    hotove_t.sort(key=lambda x: -x[1])
+    hotove_b.sort(key=lambda x: -x[2])
+    return {"t": hotove_t[:150] + bezi_t, "b": hotove_b[:150] + bezi_b}
 
 
 def urci_start(br, gl, s):
