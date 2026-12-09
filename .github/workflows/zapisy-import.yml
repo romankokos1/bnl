@@ -9,6 +9,7 @@ on:
       - "scripts/zapisy_parse.py"
       - "scripts/zapisy_kontext.py"
       - "scripts/zapisy_analytika.py"
+      - "scripts/zapisy_extra.py"
 
 permissions:
   contents: write
@@ -35,6 +36,8 @@ jobs:
         run: python scripts/zapisy_kontext.py
       - name: Analytika
         run: python scripts/zapisy_analytika.py
+      - name: Podklady pro týmy, hráče a předzápasové srovnání
+        run: python scripts/zapisy_extra.py
       - name: Uložit
         run: |
           git config user.name "github-actions[bot]"
