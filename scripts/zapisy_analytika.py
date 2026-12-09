@@ -20,7 +20,6 @@ from pathlib import Path
 OUT = Path(__file__).parent.parent / "docs" / "zapasy"
 FAZE = ("ZC", "PO")
 STAV_57 = 57 * 60
-TRETI_OD = 40 * 60
 KONEC_OD = 55 * 60
 
 TYM_NULA = {
@@ -135,7 +134,7 @@ def main():
                 st57 = st[:]
             st[s] += 1
             # vedení o gól ve 3. třetině: kdo dá další gól
-            if TRETI_OD <= g[0] < 3600 and abs(st[0] - st[1]) == 1 and i + 1 < len(gl):
+            if g[6] == "3" and abs(st[0] - st[1]) == 1 and i + 1 < len(gl):   # 3. třetina včetně gólu v čase 60:00
                 vede = 0 if st[0] > st[1] else 1
                 T[vede]["vg"] += 1
                 T[vede]["vgd"] += gl[i + 1][1] == vede
@@ -163,7 +162,7 @@ def main():
             T[pr]["m57"] += 1
             s2 = st57[:]
             for g in gl:
-                if STAV_57 <= g[0] < 3600:
+                if g[0] >= STAV_57 and g[6] == "3":
                     s2[g[1]] += 1
                     if s2[0] == s2[1]:
                         T[pr]["m57v"] += 1
