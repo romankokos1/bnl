@@ -236,13 +236,17 @@ def kontroly(z, rozpis):
     k["góly = skóre"] = None if g == sk else f"góly {g[0]}:{g[1]}, skóre {sk[0]}:{sk[1]}"
     if z["tretiny"] and all(z["tretiny"]):
         soucet = [sum(t[s] for t in z["tretiny"]) + (z["pr"][s] if z["pr"] else 0) + (z["sn"][s] if z["sn"] else 0) for s in (0, 1)]
-        k["třetiny = skóre"] = None if soucet == sk else f"třetiny {soucet[0]}:{soucet[1]}"
+        konce = [x for x in z["goly"] if x[0] in (1200, 2400, 3600) and x[6] != "SN"]
+        k["třetiny = skóre"] = None if soucet == sk else f"třetiny {soucet[0]}:{soucet[1]}" + (
+            f" (gól v čase {konce[0][0] // 60}:00, konec třetiny – zdroj ho do skóre třetin nezapočítal)" if len(konce) == sum(sk) - sum(soucet) else "")
     else:
         k["třetiny = skóre"] = "třetiny neuvedeny"
     for s in (0, 1):
-        # rozhodující nájezd má hráč v soupisce někdy započtený (starší sezóny), jindy ne – platí obojí
-        bez_sn = sum(1 for x in z["goly"] if x[1] == s and x[6] != "SN")
-        se_sn = sum(1 for x in z["goly"] if x[1] == s)
+        # rozhodující nájezd má hráč v soupisce někdy započtený (starší sezóny), jindy ne – platí obojí;
+        # gól brankáře (do prázdné branky) soupiska hráčů v poli neobsahuje
+        brankari = {r[0] for r in z["brankari"][s]} if len(z["brankari"]) > s else set()
+        bez_sn = sum(1 for x in z["goly"] if x[1] == s and x[6] != "SN" and x[2] not in brankari)
+        se_sn = sum(1 for x in z["goly"] if x[1] == s and x[2] not in brankari)
         gs = sum(r[6] or 0 for r in z["hraci"][s]) if len(z["hraci"]) > s else None
         k[f"G hráčů = zápis ({'dom' if s == 0 else 'hos'})"] = None if gs in (bez_sn, se_sn) else f"soupiska {gs}, zápis {bez_sn}"
         asist = sum(len(x[3]) for x in z["goly"] if x[1] == s)
