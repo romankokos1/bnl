@@ -10,7 +10,7 @@ extra/zapasy.json   [[id, rok, dt, fáze, dom, hos, skóre d, skóre h, konec, t
                       střelec prvního gólu, čas prvního gólu], …]
                     seřazeno podle data a času; „manko vítěze“ = největší ztráta, kterou vítěz během zápasu otočil
 extra/poradi.json   {rok: {"d": [data], kód: [pořadí po každém datu, null = ještě nehrál]}}  základní část
-                    pořadí: body, body ze vzájemných zápasů, rozdíl a vstřelené góly ze vzájemných zápasů,
+                    body podle systému té doby (do 1999/2000 výhra 2, remíza 1); pořadí: body, body ze vzájemných zápasů, rozdíl a vstřelené góly ze vzájemných zápasů,
                     celkový rozdíl skóre, celkem vstřelené góly
 extra/tymy.json     {kód: {rok: {fáze: {
                       "c": vstřelené góly po pětiminutách [0–5, …, 55–60, prodloužení], "o": obdržené totéž,
@@ -28,8 +28,8 @@ extra/hraci/<rok>.json  {fáze: {kód: {"t": tým, "h": {ID: hráč}, "p": {"ID|
                     "o": {"ID-ID-…": [obdržené v oslabení, vstřelené v oslabení]}  hráči na ledě v oslabení
                     těsná koncovka (kgf/kga) = gól ve 3. třetině nebo prodloužení za remízy nebo rozdílu jednoho gólu
 extra/toi/<rok>.json  {ID: [i, čas na ledě, v přesilovce, v oslabení, …]}  základní část, i = pořadí v hraci_body z
-extra/rekordy.json  [[i, čas prvního gólu, nejrychlejší 2 góly týmu [strana, rozpětí, čas], nejrychlejší 3 góly,
-                      nejvíc gólů týmu ve třetině [strana, třetina, góly], střely na branku [d, h], trestné minuty [d, h],
+extra/rekordy.json  [[i, čas prvního gólu, nejrychlejší 2 góly týmu [strana, rozpětí, čas, [střelci]],
+                      nejrychlejší 3 góly, nejvíc gólů týmu ve třetině [strana, třetina, góly, [střelci]], střely na branku [d, h], trestné minuty [d, h],
                       délka prodloužení do gólu (s), nejvíc zákroků brankáře [ID, zákroky, strana]], …]
 extra/cisla.json    [[rok, fáze, kód, ID, číslo dresu, zápasy, G, A], …]  hráči v poli
 extra/pust.json     {"t": [[kód, sekundy, od data, do data, od id, do id, běží 1/0], …],
@@ -102,6 +102,8 @@ def poradi_sezony(zz):
         if z["skore"][0] == z["skore"][1]:
             return 1   # remíza (do 2005/06)
         w = 0 if z["skore"][0] > z["skore"][1] else 1
+        if z["_sez"] <= 1999:
+            return 2 if s == w else 0   # do 1999/2000: výhra 2 body i v prodloužení
         pr = z["konec"] in ("P", "SN")
         return (2 if pr else 3) if s == w else (1 if pr else 0)
 
@@ -225,17 +227,19 @@ def main():
         def nejrychlejsi(n):
             best = None
             for s in (0, 1):
-                tt = [g[0] for g in gl if g[1] == s]
-                for j in range(len(tt) - n + 1):
-                    span = tt[j + n - 1] - tt[j]
+                gg = [g for g in gl if g[1] == s]
+                for j in range(len(gg) - n + 1):
+                    span = gg[j + n - 1][0] - gg[j][0]
                     if best is None or span < best[1]:
-                        best = [s, span, tt[j + n - 1]]
+                        best = [s, span, gg[j + n - 1][0], [g[2] for g in gg[j:j + n]]]
             return best
         tret = defaultdict(int)
         for g in gl:
             if g[6] in ("1", "2", "3"):
                 tret[(g[1], g[6])] += 1
         mp = max(([k[0], int(k[1]), n] for k, n in tret.items()), key=lambda x: x[2], default=None)
+        if mp:
+            mp.append([g[2] for g in gl if g[1] == mp[0] and g[6] == str(mp[1])])
         bz = None
         for s_ in (0, 1):
             for b in (z["brankari"][s_] if len(z["brankari"]) > s_ else []):
