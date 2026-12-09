@@ -15,7 +15,8 @@ analytika.json:
 
 Zvlášť docs/zapasy/body.json – bodový náběh v základní části podle data odehrání:
   {kód: {rok: [[id, datum, body, vstřelené, obdržené, výsledek, soupeř, doma 1/0], …]}}
-  body 3 výhra v základní hrací době, 2 výhra po prodloužení / nájezdech, 1 prohra po prodloužení / nájezdech, 0 prohra
+  body 3 výhra v základní hrací době, 2 výhra po prodloužení / nájezdech, 1 prohra po prodloužení / nájezdech, 0 prohra;
+  do sezóny 1999/2000 výhra 2 (i v prodloužení), remíza 1, prohra 0
   výsledek V / VP / PP / P, R = remíza (1 bod; do sezóny 2005/06)
 
 Zvlášť docs/zapasy/hraci_body/<rok>.json – bodový náběh hráčů v základní části (bez brankářů):
@@ -64,6 +65,14 @@ def rozdil_po(z, n):
 
 def orez(d):
     return max(-3, min(3, d))
+
+
+def body_za(sez, vysl):
+    """Body podle systému té doby: do 1999/2000 výhra 2 (i v prodloužení), remíza 1, prohra 0;
+    od 2000/01 výhra 3, výhra v prodloužení / na nájezdy 2, remíza 1, prohra v prodloužení / na nájezdy 1."""
+    if sez <= 1999:
+        return {"V": 2, "VP": 2, "R": 1, "PP": 0, "P": 0}[vysl]
+    return {"V": 3, "VP": 2, "R": 1, "PP": 1, "P": 0}[vysl]
 
 
 def main():
@@ -206,7 +215,7 @@ def main():
             vyhra = s == w
             prodl = z["konec"] in ("P", "SN")
             vysl = "R" if w is None else ("VP" if prodl else "V") if vyhra else ("PP" if prodl else "P")
-            b = {"V": 3, "VP": 2, "R": 1, "PP": 1, "P": 0}[vysl]
+            b = body_za(z["_sez"], vysl)
             kod = z["d" if s == 0 else "h"][0]
             souper = z["h" if s == 0 else "d"][0]
             body[kod][z["_sez"]].append([z["id"], z["dt"], b, z["skore"][s], z["skore"][1 - s], vysl, souper, 1 if s == 0 else 0])
