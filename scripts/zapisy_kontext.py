@@ -34,6 +34,8 @@ def delka(z, gl):
     """Délka zápasu v sekundách (bez nájezdů). Prodloužení bez gólu: 5 min v základní části, jinak neurčeno."""
     if z["konec"] == "":
         return 3600
+    if z["konec"] == "P" and z["skore"][0] == z["skore"][1]:
+        return 3900   # remíza po prodloužení (do 2005/06)
     if z["konec"] == "P" and gl:
         return max(3600, gl[-1][0])
     if z["konec"] == "SN":
@@ -109,12 +111,12 @@ def main():
     vystup = defaultdict(dict)
 
     for z in zapasy:
-        if z["faze"] not in LIGA or not z["skore"] or z["skore"][0] == z["skore"][1]:
+        if z["faze"] not in LIGA or not z["skore"] or None in z["skore"]:
             continue
         kod = [z["d"][0], z["h"][0]]
         r = ref(z)
         gl = goly(z)
-        w = 0 if z["skore"][0] > z["skore"][1] else 1
+        w = None if z["skore"][0] == z["skore"][1] else 0 if z["skore"][0] > z["skore"][1] else 1   # None = remíza
         BR = [{b[0] for b in z["brankari"][s]} if len(z["brankari"]) > s else set() for s in (0, 1)]
         hraci = [[h for h in z["hraci"][s] if not h[16]] if len(z["hraci"]) > s else [] for s in (0, 1)]
         hraci_id = [{h[0] for h in hraci[s]} for s in (0, 1)]
@@ -190,7 +192,7 @@ def main():
                 po.append({"t": "vyr_bez", "s": s, "h": g[2], "v": g[0], "n": len(vyr_bez),
                            "p": vyr_bez[-2][1] if len(vyr_bez) > 1 else None})
         # obrat
-        if manko[w] >= 2:
+        if w is not None and manko[w] >= 2:
             k = manko[w]
             obraty.append((k, r, kod[w]))
             n = sum(1 for x in obraty if x[0] >= k)
