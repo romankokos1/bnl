@@ -639,6 +639,7 @@ function konHtml(z,k){
       else if(f.t==='pp_sh'){ud='Gól v přesilovce i v oslabení';por=poradi(f,'')}
       else if(f.t==='vyr_bez'){ud='Vyrovnání bez brankáře v '+mmss(f.v);por=poradi(f,'')}
       else if(f.t==='goly'){ud=f.v+' gólů v zápase';por=poradi(f,'zápasů')}
+      else if(f.t==='gol_br'){ud='Gól brankáře v '+mmss(f.v);por=poradi(f,'')}
       else if(f.t==='zakroky'){ud=f.v+' zákroků';por=poradi(f,'výkonů')}
       else if(f.t==='serie_konec'){ud='Konec série bez obdrženého gólu: '+mmss(f.v);por=poradi(f,'ukončených sérií');pr=zref(null)}
       else if(f.t==='serie_bezi'){ud='Série bez obdrženého gólu trvá: '+mmss(f.v);por='';pr=zref(null)}
