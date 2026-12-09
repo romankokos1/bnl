@@ -1,6 +1,6 @@
 # Kontrola zápisů
 
-Vygenerováno 2026-12-08 21:27 UTC.
+Vygenerováno 2026-12-09 06:56 UTC.
 
 Sezóna = rok začátku. „Brankář při gólu“: podle seznamu hráčů na ledě u inkasovaného gólu (bez rozhodujícího nájezdu). „Bez brankáře“ = na ledě nebyl žádný brankář soupisky (prázdná branka), „neurčeno“ = zdroj seznam neuvádí.
 
@@ -19,6 +19,8 @@ Sezóna = rok začátku. „Brankář při gólu“: podle seznamu hráčů na l
 | 2018/19 | 448 | 0 | 448 | 0 | 100 % | 100 % | 100 % | 100 % | 100 % | 2262 | 93 | 0 | 100 % |
 | 2017/18 | 446 | 0 | 446 | 0 | 100 % | 100 % | 100 % | 100 % | 100 % | 2164 | 65 | 0 | 100 % |
 | 2016/17 | 447 | 0 | 447 | 0 | 100 % | 100 % | 100 % | 100 % | 100 % | 2261 | 79 | 0 | 100 % |
+| 2015/16 | 445 | 0 | 445 | 0 | 100 % | 100 % | 100 % | 100 % | 100 % | 2266 | 68 | 0 | 100 % |
+| 2014/15 | 447 | 0 | 447 | 0 | 100 % | 100 % | 100 % | 100 % | 100 % | 2356 | 62 | 0 | 100 % |
 
 ## Fáze soutěže podle sezón
 
@@ -35,6 +37,8 @@ Sezóna = rok začátku. „Brankář při gólu“: podle seznamu hráčů na l
 | 2018/19 | 364 | 48 | 12 | 24 | 0 | 0 |
 | 2017/18 | 364 | 46 | 12 | 24 | 0 | 0 |
 | 2016/17 | 364 | 47 | 12 | 24 | 0 | 0 |
+| 2015/16 | 364 | 45 | 12 | 24 | 0 | 0 |
+| 2014/15 | 364 | 47 | 12 | 24 | 0 | 0 |
 
 ## Zápasy, které nesedí
 
@@ -43,3 +47,8 @@ Sezóna = rok začátku. „Brankář při gólu“: podle seznamu hráčů na l
 
 - [2888896](https://www.hokej.cz/zapas/2888896) G hráčů = zápis (hos): soupiska 2, zápis 3
 - [2888986](https://www.hokej.cz/zapas/2888986) G hráčů = zápis (dom): soupiska 4, zápis 5
+
+### 2014/15 (2)
+
+- [201181](https://www.hokej.cz/zapas/201181) G hráčů = zápis (hos): soupiska 5, zápis 6
+- [203141](https://www.hokej.cz/zapas/203141) třetiny = skóre: třetiny 8:1
