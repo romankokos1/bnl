@@ -1,6 +1,6 @@
 # Kontrola zápisů
 
-Vygenerováno 2026-12-09 07:03 UTC.
+Vygenerováno 2026-12-09 11:24 UTC.
 
 Sezóna = rok začátku. „Brankář při gólu“: podle seznamu hráčů na ledě u inkasovaného gólu (bez rozhodujícího nájezdu). „Bez brankáře“ = na ledě nebyl žádný brankář soupisky (prázdná branka), „neurčeno“ = zdroj seznam neuvádí.
 
@@ -43,12 +43,6 @@ Sezóna = rok začátku. „Brankář při gólu“: podle seznamu hráčů na l
 ## Zápasy, které nesedí
 
 
-### 2020/21 (2)
+### 2014/15 (1)
 
-- [2888896](https://www.hokej.cz/zapas/2888896) G hráčů = zápis (hos): soupiska 2, zápis 3
-- [2888986](https://www.hokej.cz/zapas/2888986) G hráčů = zápis (dom): soupiska 4, zápis 5
-
-### 2014/15 (2)
-
-- [201181](https://www.hokej.cz/zapas/201181) G hráčů = zápis (hos): soupiska 5, zápis 6
-- [203141](https://www.hokej.cz/zapas/203141) třetiny = skóre: třetiny 8:1
+- [203141](https://www.hokej.cz/zapas/203141) třetiny = skóre: třetiny 8:1 (gól v čase 60:00, konec třetiny – zdroj ho do skóre třetin nezapočítal)
