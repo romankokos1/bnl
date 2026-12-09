@@ -1,6 +1,6 @@
 # Kontrola zápisů
 
-Vygenerováno 2026-12-09 19:53 UTC.
+Vygenerováno 2026-12-09 21:43 UTC.
 
 Sezóna = rok začátku. „Brankář při gólu“: podle seznamu hráčů na ledě u inkasovaného gólu (bez rozhodujícího nájezdu). „Bez brankáře“ = na ledě nebyl žádný brankář soupisky (prázdná branka), „neurčeno“ = zdroj seznam neuvádí.
 
@@ -28,6 +28,11 @@ Sezóna = rok začátku. „Brankář při gólu“: podle seznamu hráčů na l
 | 2009/10 | 440 | 0 | 440 | 0 | 100 % | 100 % | 100 % | 100 % | 100 % | 2387 | 46 | 0 | 0 % |
 | 2008/09 | 440 | 0 | 440 | 0 | 100 % | 100 % | 100 % | 100 % | 100 % | 2391 | 43 | 0 | 0 % |
 | 2007/08 | 440 | 0 | 440 | 0 | 100 % | 100 % | 100 % | 100 % | 100 % | 2371 | 48 | 0 | 0 % |
+| 2006/07 | 411 | 0 | 411 | 0 | 100 % | 100 % | 100 % | 100 % | 100 % | 2279 | 53 | 1 | 0 % |
+| 2005/06 | 407 | 0 | 407 | 0 | 100 % | 100 % | 100 % | 100 % | 100 % | 1940 | 49 | 1 | 0 % |
+| 2004/05 | 410 | 0 | 410 | 0 | 100 % | 100 % | 100 % | 100 % | 100 % | 2136 | 56 | 0 | 0 % |
+| 2003/04 | 415 | 0 | 415 | 0 | 99 % | 99 % | 99 % | 99 % | 100 % | 2113 | 48 | 1 | 0 % |
+| 2002/03 | 410 | 0 | 410 | 0 | 99 % | 99 % | 100 % | 100 % | 99 % | 2109 | 135 | 12 | 0 % |
 
 ## Fáze soutěže podle sezón
 
@@ -53,6 +58,11 @@ Sezóna = rok začátku. „Brankář při gólu“: podle seznamu hráčů na l
 | 2009/10 | 364 | 47 | 24 | 5 | 0 | 0 |
 | 2008/09 | 364 | 48 | 24 | 4 | 0 | 0 |
 | 2007/08 | 364 | 47 | 24 | 5 | 0 | 0 |
+| 2006/07 | 364 | 47 | 0 | 0 | 0 | 0 |
+| 2005/06 | 364 | 37 | 0 | 6 | 0 | 0 |
+| 2004/05 | 364 | 41 | 0 | 5 | 0 | 0 |
+| 2003/04 | 364 | 44 | 0 | 7 | 0 | 0 |
+| 2002/03 | 364 | 39 | 0 | 7 | 0 | 0 |
 
 ## Zápasy, které nesedí
 
@@ -213,3 +223,39 @@ Sezóna = rok začátku. „Brankář při gólu“: podle seznamu hráčů na l
 - [45276](https://www.hokej.cz/zapas/45276) neznámý stav zápasu „Kontumováno“
 - [45276](https://www.hokej.cz/zapas/45276) góly = skóre: góly 3:0, skóre 5:0
 - [45276](https://www.hokej.cz/zapas/45276) třetiny = skóre: třetiny 3:0
+
+### 2006/07 (1)
+
+- [40359](https://www.hokej.cz/zapas/40359) třetiny = skóre: třetiny 4:3 (gól v čase 60:00, konec třetiny – zdroj ho do skóre třetin nezapočítal)
+
+### 2004/05 (3)
+
+- [24517](https://www.hokej.cz/zapas/24517) neznámý stav zápasu „Kontumováno“
+- [24517](https://www.hokej.cz/zapas/24517) góly = skóre: góly 3:1, skóre 5:0
+- [24517](https://www.hokej.cz/zapas/24517) třetiny = skóre: třetiny 3:1
+
+### 2003/04 (6)
+
+- [24165](https://www.hokej.cz/zapas/24165) soupisky: nalezeno 0 týmů
+- [24165](https://www.hokej.cz/zapas/24165) skóre uvedeno: zápis neuvádí skóre
+- [24166](https://www.hokej.cz/zapas/24166) soupisky: nalezeno 0 týmů
+- [24166](https://www.hokej.cz/zapas/24166) skóre uvedeno: zápis neuvádí skóre
+- [24167](https://www.hokej.cz/zapas/24167) soupisky: nalezeno 0 týmů
+- [24167](https://www.hokej.cz/zapas/24167) skóre uvedeno: zápis neuvádí skóre
+
+### 2002/03 (14)
+
+- [8718](https://www.hokej.cz/zapas/8718) neznámý stav zápasu „Kontumováno“
+- [8718](https://www.hokej.cz/zapas/8718) góly = skóre: góly 1:3, skóre 5:0
+- [8718](https://www.hokej.cz/zapas/8718) třetiny = skóre: třetiny 1:3
+- [17194](https://www.hokej.cz/zapas/17194) neznámý stav zápasu „Kontumováno“
+- [17194](https://www.hokej.cz/zapas/17194) góly = skóre: góly 4:5, skóre 5:0
+- [17194](https://www.hokej.cz/zapas/17194) třetiny = skóre: třetiny 4:5
+- [18106](https://www.hokej.cz/zapas/18106) neznámý stav zápasu „Kontumováno“
+- [18106](https://www.hokej.cz/zapas/18106) góly = skóre: góly 2:4, skóre 5:0
+- [18106](https://www.hokej.cz/zapas/18106) třetiny = skóre: třetiny 2:4
+- [17404](https://www.hokej.cz/zapas/17404) neznámý stav zápasu „Kontumováno“
+- [17404](https://www.hokej.cz/zapas/17404) góly = skóre: góly 1:3, skóre 5:0
+- [17404](https://www.hokej.cz/zapas/17404) třetiny = skóre: třetiny 1:3
+- [19327](https://www.hokej.cz/zapas/19327) soupisky: nalezeno 0 týmů
+- [19327](https://www.hokej.cz/zapas/19327) skóre uvedeno: zápis neuvádí skóre
