@@ -12,6 +12,17 @@ analytika.json:
   extremy  zápasy vyhrané s očekáváním pod 10 % po 2. třetině: [id, datum, rok, fáze, kód vítěze, kód soupeře, skóre, stav po 2. tř., očekávání]
   trojice  {"rok|fáze|kód|U|id,id,id" nebo "…|O|id,id": [góly pro, góly proti]}  hráči na ledě při hře 5 na 5
   rozhodci {jméno: {rok: {fáze: [zápasy, TM domácích, TM hostů]}}}  tresty do 5 minut; zápasy, kde je stejný člověk hlavní i čárový, vynechány
+
+Zvlášť docs/zapasy/body.json – bodový náběh v základní části podle data odehrání:
+  {kód: {rok: [[id, datum, body, vstřelené, obdržené, výsledek, soupeř, doma 1/0], …]}}
+  body 3 výhra v základní hrací době, 2 výhra po prodloužení / nájezdech, 1 prohra po prodloužení / nájezdech, 0 prohra
+  výsledek V / VP / PP / P
+
+Zvlášť docs/zapasy/hraci_body/<rok>.json – bodový náběh hráčů v základní části (bez brankářů):
+  z  [[id, datum, kód domácích, kód hostů, skóre d, skóre h, konec], …]  zápasy podle data a času
+  h  {ID hráče: [i, strana, G, A, i, strana, G, A, …]}  jen zápasy, kde nastoupil; i = pořadí v z
+  G a A z listiny gólů, rozhodující nájezd se nepočítá
+a docs/zapasy/hraci_body/index.json – {ID hráče: {rok: [kódy klubů, zápasy, G, A]}}
 """
 import json
 from collections import defaultdict
@@ -183,6 +194,59 @@ def main():
                     if isinstance(u[k], float):
                         u[k] = round(u[k], 4)
     extremy.sort(key=lambda x: x[1])
+    # bodový náběh (jen základní část, pořadí podle data a času zápasu)
+    body = defaultdict(lambda: defaultdict(list))
+    for z in sorted(zapasy, key=lambda z: (z["dt"] or "", z["cas"] or "", z["id"])):
+        if z["faze"] != "ZC":
+            continue
+        w = 0 if z["skore"][0] > z["skore"][1] else 1
+        for s in (0, 1):
+            vyhra = s == w
+            prodl = z["konec"] in ("P", "SN")
+            vysl = ("VP" if prodl else "V") if vyhra else ("PP" if prodl else "P")
+            b = {"V": 3, "VP": 2, "PP": 1, "P": 0}[vysl]
+            kod = z["d" if s == 0 else "h"][0]
+            souper = z["h" if s == 0 else "d"][0]
+            body[kod][z["_sez"]].append([z["id"], z["dt"], b, z["skore"][s], z["skore"][1 - s], vysl, souper, 1 if s == 0 else 0])
+    (OUT / "body.json").write_text(json.dumps(body, ensure_ascii=False, separators=(",", ":")), "utf-8")
+
+    # bodový náběh hráčů
+    hb_dir = OUT / "hraci_body"
+    hb_dir.mkdir(exist_ok=True)
+    hb_index = defaultdict(dict)
+    po_sez = defaultdict(list)
+    for z in sorted(zapasy, key=lambda z: (z["dt"] or "", z["cas"] or "", z["id"])):
+        if z["faze"] == "ZC":
+            po_sez[z["_sez"]].append(z)
+    for sez, zz in po_sez.items():
+        hz, hh = [], defaultdict(list)
+        for i, z in enumerate(zz):
+            hz.append([z["id"], z["dt"], z["d"][0], z["h"][0], z["skore"][0], z["skore"][1], z["konec"]])
+            g, a = defaultdict(int), defaultdict(int)
+            for x in z["goly"]:
+                if x[6] == "SN":
+                    continue
+                if x[2]:
+                    g[x[2]] += 1
+                for y in x[3] or []:
+                    a[y] += 1
+            for st in (0, 1):
+                if len(z["hraci"]) <= st:
+                    continue
+                for r in z["hraci"][st]:
+                    if r[16] or not r[0]:
+                        continue
+                    hh[r[0]] += [i, st, g[r[0]], a[r[0]]]
+        for pid, v in hh.items():
+            kluby = []
+            for j in range(0, len(v), 4):
+                k = hz[v[j]][2 + v[j + 1]]
+                if k not in kluby:
+                    kluby.append(k)
+            hb_index[pid][sez] = [kluby, len(v) // 4, sum(v[2::4]), sum(v[3::4])]
+        (hb_dir / f"{sez}.json").write_text(json.dumps({"z": hz, "h": hh}, ensure_ascii=False, separators=(",", ":")), "utf-8")
+    (hb_dir / "index.json").write_text(json.dumps(hb_index, ensure_ascii=False, separators=(",", ":")), "utf-8")
+
     out = {"sezony": sezony, "model": model, "tymy": tymy, "extremy": extremy, "trojice": trojice, "rozhodci": rozh}
     (OUT / "analytika.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), "utf-8")
     print(f"Analytika: {len(zapasy)} zápasů, {len(trojice)} kombinací hráčů, {len(extremy)} obratů proti očekávání")
