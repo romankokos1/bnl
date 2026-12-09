@@ -105,6 +105,7 @@ def main():
     hattricky = []                                              # (hráč, tým, ref, ve třetině)
     vyr_bez = []                                                # (čas, ref, tým)
     pp_sh = []                                                  # (hráč, ref)
+    gol_br = []                                                 # (brankář, ref)
     vystup = defaultdict(dict)
 
     for z in zapasy:
@@ -173,6 +174,11 @@ def main():
                 sl = sila(g[4])
                 if sl:
                     sily[(g[2], s)].add(sl)
+            # gól brankáře
+            if g[2] and g[2] in BR[s]:
+                gol_br.append((g[2], r))
+                po.append({"t": "gol_br", "s": s, "h": g[2], "v": g[0], "n": len(gol_br),
+                           "p": gol_br[-2][1] if len(gol_br) > 1 else None})
             # klíčové góly ve 3. třetině a prodloužení
             if g[6] in ("3", "P") and g[2] and pred_stav in (-1, 0):
                 kk = klic[g[2]]
