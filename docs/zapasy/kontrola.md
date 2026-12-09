@@ -1,6 +1,6 @@
 # Kontrola zápisů
 
-Vygenerováno 2026-12-09 19:25 UTC.
+Vygenerováno 2026-12-09 19:42 UTC.
 
 Sezóna = rok začátku. „Brankář při gólu“: podle seznamu hráčů na ledě u inkasovaného gólu (bez rozhodujícího nájezdu). „Bez brankáře“ = na ledě nebyl žádný brankář soupisky (prázdná branka), „neurčeno“ = zdroj seznam neuvádí.
 
@@ -25,6 +25,9 @@ Sezóna = rok začátku. „Brankář při gólu“: podle seznamu hráčů na l
 | 2012/13 | 454 | 0 | 454 | 0 | 100 % | 99 % | 100 % | 100 % | 100 % | 2427 | 62 | 0 | 0 % |
 | 2011/12 | 445 | 0 | 445 | 0 | 100 % | 99 % | 100 % | 100 % | 100 % | 2341 | 59 | 0 | 0 % |
 | 2010/11 | 444 | 0 | 444 | 0 | 100 % | 97 % | 100 % | 100 % | 100 % | 2348 | 68 | 0 | 0 % |
+| 2009/10 | 440 | 0 | 440 | 0 | 100 % | 100 % | 100 % | 100 % | 100 % | 2387 | 46 | 0 | 0 % |
+| 2008/09 | 440 | 0 | 440 | 0 | 100 % | 100 % | 100 % | 100 % | 100 % | 2391 | 43 | 0 | 0 % |
+| 2007/08 | 440 | 0 | 440 | 0 | 100 % | 100 % | 100 % | 100 % | 100 % | 2371 | 48 | 0 | 0 % |
 
 ## Fáze soutěže podle sezón
 
@@ -47,6 +50,9 @@ Sezóna = rok začátku. „Brankář při gólu“: podle seznamu hráčů na l
 | 2012/13 | 364 | 54 | 12 | 24 | 0 | 0 |
 | 2011/12 | 364 | 50 | 24 | 7 | 0 | 0 |
 | 2010/11 | 364 | 49 | 24 | 7 | 0 | 0 |
+| 2009/10 | 364 | 47 | 24 | 5 | 0 | 0 |
+| 2008/09 | 364 | 48 | 24 | 4 | 0 | 0 |
+| 2007/08 | 364 | 47 | 24 | 5 | 0 | 0 |
 
 ## Zápasy, které nesedí
 
@@ -201,3 +207,9 @@ Sezóna = rok začátku. „Brankář při gólu“: podle seznamu hráčů na l
 - [68490](https://www.hokej.cz/zapas/68490) třetiny = skóre: třetiny 2:2
 - [68485](https://www.hokej.cz/zapas/68485) třetiny = skóre: třetiny 2:2
 - [68499](https://www.hokej.cz/zapas/68499) třetiny = skóre: třetiny 4:4
+
+### 2007/08 (3)
+
+- [45276](https://www.hokej.cz/zapas/45276) neznámý stav zápasu „Kontumováno“
+- [45276](https://www.hokej.cz/zapas/45276) góly = skóre: góly 3:0, skóre 5:0
+- [45276](https://www.hokej.cz/zapas/45276) třetiny = skóre: třetiny 3:0
