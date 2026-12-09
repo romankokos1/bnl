@@ -1,6 +1,6 @@
 # Kontrola zápisů
 
-Vygenerováno 2026-12-09 14:45 UTC.
+Vygenerováno 2026-12-09 19:15 UTC.
 
 Sezóna = rok začátku. „Brankář při gólu“: podle seznamu hráčů na ledě u inkasovaného gólu (bez rozhodujícího nájezdu). „Bez brankáře“ = na ledě nebyl žádný brankář soupisky (prázdná branka), „neurčeno“ = zdroj seznam neuvádí.
 
@@ -21,6 +21,10 @@ Sezóna = rok začátku. „Brankář při gólu“: podle seznamu hráčů na l
 | 2016/17 | 447 | 0 | 447 | 0 | 100 % | 100 % | 100 % | 100 % | 100 % | 2261 | 79 | 0 | 100 % |
 | 2015/16 | 445 | 0 | 445 | 0 | 100 % | 100 % | 100 % | 100 % | 100 % | 2266 | 68 | 0 | 100 % |
 | 2014/15 | 447 | 0 | 447 | 0 | 100 % | 100 % | 100 % | 100 % | 100 % | 2356 | 62 | 0 | 100 % |
+| 2013/14 | 448 | 0 | 448 | 0 | 100 % | 79 % | 100 % | 100 % | 100 % | 2216 | 69 | 0 | 100 % |
+| 2012/13 | 454 | 0 | 454 | 0 | 100 % | 99 % | 100 % | 100 % | 100 % | 2427 | 62 | 0 | 0 % |
+| 2011/12 | 445 | 0 | 445 | 0 | 100 % | 99 % | 100 % | 100 % | 100 % | 2341 | 59 | 0 | 0 % |
+| 2010/11 | 444 | 0 | 444 | 0 | 100 % | 97 % | 100 % | 100 % | 100 % | 2348 | 68 | 0 | 0 % |
 
 ## Fáze soutěže podle sezón
 
@@ -39,6 +43,10 @@ Sezóna = rok začátku. „Brankář při gólu“: podle seznamu hráčů na l
 | 2016/17 | 364 | 47 | 12 | 24 | 0 | 0 |
 | 2015/16 | 364 | 45 | 12 | 24 | 0 | 0 |
 | 2014/15 | 364 | 47 | 12 | 24 | 0 | 0 |
+| 2013/14 | 364 | 48 | 12 | 24 | 0 | 0 |
+| 2012/13 | 364 | 54 | 12 | 24 | 0 | 0 |
+| 2011/12 | 364 | 50 | 24 | 7 | 0 | 0 |
+| 2010/11 | 364 | 49 | 24 | 7 | 0 | 0 |
 
 ## Zápasy, které nesedí
 
@@ -46,3 +54,150 @@ Sezóna = rok začátku. „Brankář při gólu“: podle seznamu hráčů na l
 ### 2014/15 (1)
 
 - [203141](https://www.hokej.cz/zapas/203141) třetiny = skóre: třetiny 8:1 (gól v čase 60:00, konec třetiny – zdroj ho do skóre třetin nezapočítal)
+
+### 2013/14 (93)
+
+- [93731](https://www.hokej.cz/zapas/93731) třetiny = skóre: třetiny 2:2
+- [93741](https://www.hokej.cz/zapas/93741) třetiny = skóre: třetiny 2:2
+- [93751](https://www.hokej.cz/zapas/93751) třetiny = skóre: třetiny 3:3
+- [93841](https://www.hokej.cz/zapas/93841) třetiny = skóre: třetiny 3:3
+- [93891](https://www.hokej.cz/zapas/93891) třetiny = skóre: třetiny 2:2
+- [93871](https://www.hokej.cz/zapas/93871) třetiny = skóre: třetiny 5:5
+- [93901](https://www.hokej.cz/zapas/93901) třetiny = skóre: třetiny 1:1
+- [93951](https://www.hokej.cz/zapas/93951) třetiny = skóre: třetiny 1:1
+- [93961](https://www.hokej.cz/zapas/93961) třetiny = skóre: třetiny 2:2
+- [93941](https://www.hokej.cz/zapas/93941) třetiny = skóre: třetiny 2:2
+- [94071](https://www.hokej.cz/zapas/94071) třetiny = skóre: třetiny 5:5
+- [94081](https://www.hokej.cz/zapas/94081) třetiny = skóre: třetiny 6:6
+- [94111](https://www.hokej.cz/zapas/94111) třetiny = skóre: třetiny 3:3
+- [94121](https://www.hokej.cz/zapas/94121) třetiny = skóre: třetiny 2:2
+- [94091](https://www.hokej.cz/zapas/94091) třetiny = skóre: třetiny 3:3
+- [94141](https://www.hokej.cz/zapas/94141) třetiny = skóre: třetiny 2:2
+- [94241](https://www.hokej.cz/zapas/94241) třetiny = skóre: třetiny 1:1
+- [94221](https://www.hokej.cz/zapas/94221) třetiny = skóre: třetiny 1:1
+- [94301](https://www.hokej.cz/zapas/94301) třetiny = skóre: třetiny 3:3
+- [94391](https://www.hokej.cz/zapas/94391) třetiny = skóre: třetiny 4:4
+- [94461](https://www.hokej.cz/zapas/94461) třetiny = skóre: třetiny 5:5
+- [94451](https://www.hokej.cz/zapas/94451) třetiny = skóre: třetiny 2:2
+- [94501](https://www.hokej.cz/zapas/94501) třetiny = skóre: třetiny 6:6
+- [94661](https://www.hokej.cz/zapas/94661) třetiny = skóre: třetiny 0:0
+- [94751](https://www.hokej.cz/zapas/94751) třetiny = skóre: třetiny 2:2
+- [94801](https://www.hokej.cz/zapas/94801) třetiny = skóre: třetiny 1:1
+- [94791](https://www.hokej.cz/zapas/94791) třetiny = skóre: třetiny 2:2
+- [94771](https://www.hokej.cz/zapas/94771) třetiny = skóre: třetiny 1:1
+- [94931](https://www.hokej.cz/zapas/94931) třetiny = skóre: třetiny 0:0
+- [95031](https://www.hokej.cz/zapas/95031) třetiny = skóre: třetiny 2:2
+- [94991](https://www.hokej.cz/zapas/94991) třetiny = skóre: třetiny 4:4
+- [94971](https://www.hokej.cz/zapas/94971) třetiny = skóre: třetiny 2:2
+- [95091](https://www.hokej.cz/zapas/95091) třetiny = skóre: třetiny 3:3
+- [95051](https://www.hokej.cz/zapas/95051) třetiny = skóre: třetiny 1:1
+- [95101](https://www.hokej.cz/zapas/95101) třetiny = skóre: třetiny 0:0
+- [95161](https://www.hokej.cz/zapas/95161) třetiny = skóre: třetiny 1:1
+- [95131](https://www.hokej.cz/zapas/95131) třetiny = skóre: třetiny 3:3
+- [95201](https://www.hokej.cz/zapas/95201) třetiny = skóre: třetiny 1:1
+- [95291](https://www.hokej.cz/zapas/95291) třetiny = skóre: třetiny 1:1
+- [95441](https://www.hokej.cz/zapas/95441) třetiny = skóre: třetiny 2:2
+- [95431](https://www.hokej.cz/zapas/95431) třetiny = skóre: třetiny 1:1
+- [95421](https://www.hokej.cz/zapas/95421) třetiny = skóre: třetiny 1:1
+- [95521](https://www.hokej.cz/zapas/95521) třetiny = skóre: třetiny 2:2
+- [95481](https://www.hokej.cz/zapas/95481) třetiny = skóre: třetiny 0:0
+- [95551](https://www.hokej.cz/zapas/95551) třetiny = skóre: třetiny 0:0
+- [95531](https://www.hokej.cz/zapas/95531) třetiny = skóre: třetiny 1:1
+- [95721](https://www.hokej.cz/zapas/95721) třetiny = skóre: třetiny 4:4
+- [95671](https://www.hokej.cz/zapas/95671) třetiny = skóre: třetiny 1:1
+- [95861](https://www.hokej.cz/zapas/95861) třetiny = skóre: třetiny 1:1
+- [95821](https://www.hokej.cz/zapas/95821) třetiny = skóre: třetiny 1:1
+- [95921](https://www.hokej.cz/zapas/95921) třetiny = skóre: třetiny 2:2
+- [95981](https://www.hokej.cz/zapas/95981) třetiny = skóre: třetiny 4:4
+- [96121](https://www.hokej.cz/zapas/96121) třetiny = skóre: třetiny 2:2
+- [96131](https://www.hokej.cz/zapas/96131) třetiny = skóre: třetiny 1:1
+- [96341](https://www.hokej.cz/zapas/96341) třetiny = skóre: třetiny 1:1
+- [96401](https://www.hokej.cz/zapas/96401) třetiny = skóre: třetiny 1:1
+- [96491](https://www.hokej.cz/zapas/96491) třetiny = skóre: třetiny 2:2
+- [96441](https://www.hokej.cz/zapas/96441) třetiny = skóre: třetiny 2:2
+- [96531](https://www.hokej.cz/zapas/96531) třetiny = skóre: třetiny 3:3
+- [96581](https://www.hokej.cz/zapas/96581) třetiny = skóre: třetiny 3:3
+- [96621](https://www.hokej.cz/zapas/96621) třetiny = skóre: třetiny 2:2
+- [96671](https://www.hokej.cz/zapas/96671) třetiny = skóre: třetiny 1:1
+- [96651](https://www.hokej.cz/zapas/96651) třetiny = skóre: třetiny 3:3
+- [96771](https://www.hokej.cz/zapas/96771) třetiny = skóre: třetiny 2:2
+- [96871](https://www.hokej.cz/zapas/96871) třetiny = skóre: třetiny 0:0
+- [96951](https://www.hokej.cz/zapas/96951) třetiny = skóre: třetiny 5:5
+- [96941](https://www.hokej.cz/zapas/96941) třetiny = skóre: třetiny 2:2
+- [97021](https://www.hokej.cz/zapas/97021) třetiny = skóre: třetiny 2:2
+- [97121](https://www.hokej.cz/zapas/97121) třetiny = skóre: třetiny 3:3
+- [97171](https://www.hokej.cz/zapas/97171) třetiny = skóre: třetiny 2:2
+- [97231](https://www.hokej.cz/zapas/97231) třetiny = skóre: třetiny 3:3
+- [97271](https://www.hokej.cz/zapas/97271) třetiny = skóre: třetiny 3:3
+- [97321](https://www.hokej.cz/zapas/97321) třetiny = skóre: třetiny 3:3
+- [97301](https://www.hokej.cz/zapas/97301) třetiny = skóre: třetiny 2:2
+- [192291](https://www.hokej.cz/zapas/192291) třetiny = skóre: třetiny 4:4
+- [192391](https://www.hokej.cz/zapas/192391) třetiny = skóre: třetiny 4:4
+- [191881](https://www.hokej.cz/zapas/191881) třetiny = skóre: třetiny 1:1
+- [192011](https://www.hokej.cz/zapas/192011) třetiny = skóre: třetiny 3:3
+- [191821](https://www.hokej.cz/zapas/191821) třetiny = skóre: třetiny 1:1
+- [191901](https://www.hokej.cz/zapas/191901) třetiny = skóre: třetiny 3:3
+- [192021](https://www.hokej.cz/zapas/192021) třetiny = skóre: třetiny 1:1
+- [191871](https://www.hokej.cz/zapas/191871) třetiny = skóre: třetiny 2:2
+- [191951](https://www.hokej.cz/zapas/191951) třetiny = skóre: třetiny 1:1
+- [192161](https://www.hokej.cz/zapas/192161) třetiny = skóre: třetiny 3:3
+- [192111](https://www.hokej.cz/zapas/192111) třetiny = skóre: třetiny 2:2
+- [192151](https://www.hokej.cz/zapas/192151) třetiny = skóre: třetiny 1:1
+- [192461](https://www.hokej.cz/zapas/192461) třetiny = skóre: třetiny 1:1
+- [192501](https://www.hokej.cz/zapas/192501) třetiny = skóre: třetiny 4:4
+- [192451](https://www.hokej.cz/zapas/192451) třetiny = skóre: třetiny 2:2
+- [192481](https://www.hokej.cz/zapas/192481) třetiny = skóre: třetiny 0:0
+- [192491](https://www.hokej.cz/zapas/192491) třetiny = skóre: třetiny 2:2
+- [192591](https://www.hokej.cz/zapas/192591) třetiny = skóre: třetiny 2:2
+- [192611](https://www.hokej.cz/zapas/192611) třetiny = skóre: třetiny 4:4
+
+### 2012/13 (3)
+
+- [74971](https://www.hokej.cz/zapas/74971) třetiny = skóre: třetiny 1:1
+- [75195](https://www.hokej.cz/zapas/75195) třetiny = skóre: třetiny 1:1
+- [75211](https://www.hokej.cz/zapas/75211) třetiny = skóre: třetiny 0:1
+
+### 2011/12 (6)
+
+- [69381](https://www.hokej.cz/zapas/69381) neznámý stav zápasu „Kontumováno“
+- [69381](https://www.hokej.cz/zapas/69381) góly = skóre: góly 3:0, skóre 0:5
+- [69381](https://www.hokej.cz/zapas/69381) třetiny = skóre: třetiny 3:0
+- [69386](https://www.hokej.cz/zapas/69386) třetiny = skóre: třetiny 2:0
+- [69393](https://www.hokej.cz/zapas/69393) třetiny = skóre: třetiny 2:0
+- [69929](https://www.hokej.cz/zapas/69929) třetiny = skóre: třetiny 1:2
+
+### 2010/11 (33)
+
+- [63554](https://www.hokej.cz/zapas/63554) neznámý stav zápasu „Kontumováno“
+- [63557](https://www.hokej.cz/zapas/63557) neznámý stav zápasu „Kontumováno“
+- [63559](https://www.hokej.cz/zapas/63559) neznámý stav zápasu „Kontumováno“
+- [63567](https://www.hokej.cz/zapas/63567) neznámý stav zápasu „Kontumováno“
+- [63572](https://www.hokej.cz/zapas/63572) neznámý stav zápasu „Kontumováno“
+- [63580](https://www.hokej.cz/zapas/63580) neznámý stav zápasu „Kontumováno“
+- [63585](https://www.hokej.cz/zapas/63585) neznámý stav zápasu „Kontumováno“
+- [63591](https://www.hokej.cz/zapas/63591) třetiny = skóre: třetiny 1:1
+- [63597](https://www.hokej.cz/zapas/63597) třetiny = skóre: třetiny 0:0
+- [63594](https://www.hokej.cz/zapas/63594) neznámý stav zápasu „Kontumováno“
+- [63598](https://www.hokej.cz/zapas/63598) neznámý stav zápasu „Kontumováno“
+- [63607](https://www.hokej.cz/zapas/63607) neznámý stav zápasu „Kontumováno“
+- [63609](https://www.hokej.cz/zapas/63609) neznámý stav zápasu „Kontumováno“
+- [63609](https://www.hokej.cz/zapas/63609) góly = skóre: góly 3:3, skóre 5:0
+- [63609](https://www.hokej.cz/zapas/63609) třetiny = skóre: třetiny 4:3
+- [63609](https://www.hokej.cz/zapas/63609) G hráčů = zápis (dom): soupiska 4, zápis 3
+- [63633](https://www.hokej.cz/zapas/63633) neznámý stav zápasu „Kontumováno“
+- [63631](https://www.hokej.cz/zapas/63631) neznámý stav zápasu „Kontumováno“
+- [63635](https://www.hokej.cz/zapas/63635) třetiny = skóre: třetiny 1:1
+- [63639](https://www.hokej.cz/zapas/63639) neznámý stav zápasu „Kontumováno“
+- [63637](https://www.hokej.cz/zapas/63637) neznámý stav zápasu „Kontumováno“
+- [63648](https://www.hokej.cz/zapas/63648) neznámý stav zápasu „Kontumováno“
+- [63654](https://www.hokej.cz/zapas/63654) neznámý stav zápasu „Kontumováno“
+- [63655](https://www.hokej.cz/zapas/63655) neznámý stav zápasu „Kontumováno“
+- [63669](https://www.hokej.cz/zapas/63669) neznámý stav zápasu „Kontumováno“
+- [68444](https://www.hokej.cz/zapas/68444) třetiny = skóre: třetiny 3:3
+- [68462](https://www.hokej.cz/zapas/68462) třetiny = skóre: třetiny 2:2
+- [68459](https://www.hokej.cz/zapas/68459) třetiny = skóre: třetiny 1:1
+- [68479](https://www.hokej.cz/zapas/68479) třetiny = skóre: třetiny 2:2
+- [68481](https://www.hokej.cz/zapas/68481) třetiny = skóre: třetiny 3:3
+- [68490](https://www.hokej.cz/zapas/68490) třetiny = skóre: třetiny 2:2
+- [68485](https://www.hokej.cz/zapas/68485) třetiny = skóre: třetiny 2:2
+- [68499](https://www.hokej.cz/zapas/68499) třetiny = skóre: třetiny 4:4
