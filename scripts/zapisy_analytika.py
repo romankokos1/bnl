@@ -16,7 +16,7 @@ analytika.json:
 Zvlášť docs/zapasy/body.json – bodový náběh v základní části podle data odehrání:
   {kód: {rok: [[id, datum, body, vstřelené, obdržené, výsledek, soupeř, doma 1/0], …]}}
   body 3 výhra v základní hrací době, 2 výhra po prodloužení / nájezdech, 1 prohra po prodloužení / nájezdech, 0 prohra
-  výsledek V / VP / PP / P
+  výsledek V / VP / PP / P, R = remíza (1 bod; do sezóny 2005/06)
 
 Zvlášť docs/zapasy/hraci_body/<rok>.json – bodový náběh hráčů v základní části (bez brankářů):
   z  [[id, datum, kód domácích, kód hostů, skóre d, skóre h, konec], …]  zápasy podle data a času
@@ -68,6 +68,7 @@ def orez(d):
 
 def main():
     zapasy = []
+    zc_vse = []       # základní část včetně remíz (sezóny do 2005/06) – pro bodový náběh
     sezony = []
     for f in sorted(OUT.glob("[0-9][0-9][0-9][0-9].json")):
         d = json.loads(f.read_text("utf-8"))
@@ -76,6 +77,9 @@ def main():
             if z["faze"] in FAZE and z["skore"] and z["skore"][0] != z["skore"][1]:
                 z["_sez"] = d["sezona"]
                 zapasy.append(z)
+            if z["faze"] == "ZC" and z["skore"] and None not in z["skore"]:
+                z["_sez"] = d["sezona"]
+                zc_vse.append(z)
 
     # model: stav po třetině -> výhra
     model = defaultdict(lambda: [0, 0])
@@ -196,15 +200,13 @@ def main():
     extremy.sort(key=lambda x: x[1])
     # bodový náběh (jen základní část, pořadí podle data a času zápasu)
     body = defaultdict(lambda: defaultdict(list))
-    for z in sorted(zapasy, key=lambda z: (z["dt"] or "", z["cas"] or "", z["id"])):
-        if z["faze"] != "ZC":
-            continue
-        w = 0 if z["skore"][0] > z["skore"][1] else 1
+    for z in sorted(zc_vse, key=lambda z: (z["dt"] or "", z["cas"] or "", z["id"])):
+        w = None if z["skore"][0] == z["skore"][1] else 0 if z["skore"][0] > z["skore"][1] else 1
         for s in (0, 1):
             vyhra = s == w
             prodl = z["konec"] in ("P", "SN")
-            vysl = ("VP" if prodl else "V") if vyhra else ("PP" if prodl else "P")
-            b = {"V": 3, "VP": 2, "PP": 1, "P": 0}[vysl]
+            vysl = "R" if w is None else ("VP" if prodl else "V") if vyhra else ("PP" if prodl else "P")
+            b = {"V": 3, "VP": 2, "R": 1, "PP": 1, "P": 0}[vysl]
             kod = z["d" if s == 0 else "h"][0]
             souper = z["h" if s == 0 else "d"][0]
             body[kod][z["_sez"]].append([z["id"], z["dt"], b, z["skore"][s], z["skore"][1 - s], vysl, souper, 1 if s == 0 else 0])
@@ -215,9 +217,8 @@ def main():
     hb_dir.mkdir(exist_ok=True)
     hb_index = defaultdict(dict)
     po_sez = defaultdict(list)
-    for z in sorted(zapasy, key=lambda z: (z["dt"] or "", z["cas"] or "", z["id"])):
-        if z["faze"] == "ZC":
-            po_sez[z["_sez"]].append(z)
+    for z in sorted(zc_vse, key=lambda z: (z["dt"] or "", z["cas"] or "", z["id"])):
+        po_sez[z["_sez"]].append(z)
     for sez, zz in po_sez.items():
         hz, hh = [], defaultdict(list)
         for i, z in enumerate(zz):
