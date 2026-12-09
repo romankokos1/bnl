@@ -228,14 +228,16 @@ def kontroly(z, rozpis):
     """Součtové kontroly jednoho zápasu. Vrací dict název -> None (sedí) / text (nesedí)."""
     k = {}
     sk = z["skore"]
+    if not sk or None in sk:
+        return {"skóre uvedeno": "zápis neuvádí skóre"}
     if rozpis and rozpis.get("skore"):
         k["skóre = rozpis"] = None if rozpis["skore"] == f"{sk[0]}:{sk[1]}" else f"rozpis {rozpis['skore']}, zápis {sk[0]}:{sk[1]}"
     if rozpis and rozpis.get("dom"):
         k["týmy = rozpis"] = None if [rozpis["dom"], rozpis["hos"]] == [z["d"][0], z["h"][0]] else f"rozpis {rozpis['dom']}-{rozpis['hos']}"
     g = [sum(1 for x in z["goly"] if x[1] == s) for s in (0, 1)]
     k["góly = skóre"] = None if g == sk else f"góly {g[0]}:{g[1]}, skóre {sk[0]}:{sk[1]}"
-    if z["tretiny"] and all(z["tretiny"]):
-        soucet = [sum(t[s] for t in z["tretiny"]) + (z["pr"][s] if z["pr"] else 0) + (z["sn"][s] if z["sn"] else 0) for s in (0, 1)]
+    if z["tretiny"] and all(t and None not in t for t in z["tretiny"]):
+        soucet = [sum(t[s] for t in z["tretiny"]) + ((z["pr"][s] or 0) if z["pr"] else 0) + ((z["sn"][s] or 0) if z["sn"] else 0) for s in (0, 1)]
         konce = [x for x in z["goly"] if x[0] in (1200, 2400, 3600) and x[6] != "SN"]
         k["třetiny = skóre"] = None if soucet == sk else f"třetiny {soucet[0]}:{soucet[1]}" + (
             f" (gól v čase {konce[0][0] // 60}:00, konec třetiny – zdroj ho do skóre třetin nezapočítal)" if len(konce) == sum(sk) - sum(soucet) else "")
@@ -341,7 +343,10 @@ def main():
                 continue
             for t in probl:
                 problemy[sez].append((zid, t))
-            k = kontroly(z, zaznam.get("rozpis"))
+            try:
+                k = kontroly(z, zaznam.get("rozpis"))
+            except Exception as e:  # kontrola jednoho zápasu nesmí shodit celý import
+                k = {"kontrola proběhla": f"{type(e).__name__}: {e}"}
             z["kontrola"] = sorted(n for n, v in k.items() if v)  # názvy nesedících kontrol
             for n, v in k.items():
                 stat[f"ok:{n}"] += v is None
