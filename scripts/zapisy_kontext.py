@@ -192,7 +192,7 @@ def main():
                 po.append({"t": "vyr_bez", "s": s, "h": g[2], "v": g[0], "n": len(vyr_bez),
                            "p": vyr_bez[-2][1] if len(vyr_bez) > 1 else None})
         # obrat
-        if w is not None and manko[w] >= 2:
+        if w is not None and z["konec"] != "K" and manko[w] >= 2:
             k = manko[w]
             obraty.append((k, r, kod[w]))
             n = sum(1 for x in obraty if x[0] >= k)
