@@ -35,6 +35,11 @@ extra/toi/<rok>.json  {ID: [i, čas na ledě, v přesilovce, v oslabení, …]} 
 extra/rekordy.json  [[i, čas prvního gólu, nejrychlejší 2 góly týmu [strana, rozpětí, čas, [střelci]],
                       nejrychlejší 3 góly, nejvíc gólů týmu ve třetině [strana, třetina, góly, [střelci]], střely na branku [d, h], trestné minuty [d, h],
                       délka prodloužení do gólu (s), nejvíc zákroků brankáře [ID, zákroky, strana]], …]
+extra/kontext_hracu.json  {"sezona", "od", "hraci": [{"id", "k", "poz" (Ú / O / B), "z", "f": [{"m", "v", "n",
+                     "klub": [pořadí, počet, kolik stejně, [[ID, rok, kód, hodnota] – lepší předchůdci]], "liga": totéž}]}]}
+                    hráči aktuální sezóny proti všem sezónám hráčů na stejném postu po stejném počtu zápasů za klub
+                    (základní část); m: b body, g góly, a asistence, ppg góly v přesilovce, gwg vítězné góly,
+                    pm bilance 5 na 5, sb / sg běžící bodová / gólová série; brankáři pc úspěšnost, so čistá konta, v výhry
 extra/cisla.json    [[rok, fáze, kód, ID, číslo dresu ("" = neuvedeno), zápasy, G, A], …]  hráči v poli
 extra/pust.json     {"t": [[kód, sekundy, od data, do data, od id, do id, běží 1/0], …],
                      "b": [[ID brankáře, kód, sekundy, od data, do data, běží 1/0], …]}  nejdelší doba bez gólu
@@ -182,6 +187,147 @@ def poradi_sezony(zz):
                 out[k].append(p.get(k))
     out["d"] = data
     return out
+
+
+
+# ---------- Kontext hráčů: aktuální sezóna proti všem předchůdcům ----------
+KX_METRIKY = [   # klíč, index v záznamu zápasu, jen pro
+    ("b", None, "hraci"), ("g", 0, "hraci"), ("a", 1, "hraci"), ("ppg", 2, "hraci"), ("gwg", 3, "hraci"),
+    ("pm", None, "hraci"),
+]
+KX_MIN_Z = 5          # nejméně odehraných zápasů, aby mělo srovnání smysl
+KX_TOP_KLUB = 3       # zajímavé = do 3. místa v historii klubu
+KX_TOP_LIGA = 10      # nebo do 10. místa v lize
+
+
+def kontext_hracu(vse):
+    """Pro hráče a brankáře aktuální sezóny (základní část) porovná součty po stejném počtu zápasů za klub
+    se všemi sezónami všech hráčů na stejném postu od začátku databáze – v klubu i v lize."""
+    zc = [z for z in vse if z["faze"] == "ZC"]
+    akt = max(z["_sez"] for z in zc)
+    rady = defaultdict(list)    # (rok, kód, ID) -> [[G, A, PPG, GWG, GF55, GA55, dt], …]
+    pozice = {}
+    brank = defaultdict(list)   # (rok, kód, ID) -> [[zákroky, obdržel, čisté konto 1/0, výhra 1/0, dt], …]
+    for z in zc:
+        gl = goly(z)
+        kod = [z["d"][0], z["h"][0]]
+        w = None if z["skore"][0] == z["skore"][1] else 0 if z["skore"][0] > z["skore"][1] else 1
+        BR = [{b[0] for b in z["brankari"][s]} if len(z["brankari"]) > s else set() for s in (0, 1)]
+        gwg = None
+        if w is not None and z["konec"] != "K":
+            wg = [g for g in gl if g[1] == w]
+            if len(wg) > z["skore"][1 - w]:
+                gwg = id(wg[z["skore"][1 - w]])
+        per = defaultdict(lambda: [0, 0, 0, 0, 0, 0])
+        for g in gl:
+            s = g[1]
+            if g[2] and g[2] not in BR[s]:
+                x = per[(s, g[2])]
+                x[0] += 1
+                if sila(g[4]) == "PP":
+                    x[2] += 1
+                if id(g) == gwg:
+                    x[3] += 1
+            for a in g[3] or []:
+                if a not in BR[s]:
+                    per[(s, a)][1] += 1
+            if (g[4] or "").strip() == "5/5" and g[7] is not None and g[8] is not None \
+                    and any(x in BR[s] for x in g[7]) and any(x in BR[1 - s] for x in g[8]):
+                for x in g[7]:
+                    if x not in BR[s]:
+                        per[(s, x)][4] += 1
+                for x in g[8]:
+                    if x not in BR[1 - s]:
+                        per[(1 - s, x)][5] += 1
+        if z["_sez"] <= SN_GOL_DO:
+            for g in z["goly"]:
+                if g[6] == "SN" and g[1] is not None and g[2] and g[2] not in BR[g[1]]:
+                    per[(g[1], g[2])][0] += 1
+        for s in (0, 1):
+            for h in (z["hraci"][s] if len(z["hraci"]) > s else []):
+                if h[16] or not h[0]:
+                    continue
+                pozice[(z["_sez"], kod[s], h[0])] = h[2]
+                rady[(z["_sez"], kod[s], h[0])].append(per[(s, h[0])][:6] + [z["dt"]])
+            br = [b for b in (z["brankari"][s] if len(z["brankari"]) > s else []) if not b[7] and ((b[2] or 0) > 0 or b[3])]
+            for b in br:
+                ga = b[4] or 0
+                brank[(z["_sez"], kod[s], b[0])].append([b[3] or 0, ga, 1 if len(br) == 1 and ga == 0 else 0,
+                                                       1 if w == s and len(br) == 1 else 0, z["dt"]])
+
+    def hodnota(rows, n, m):
+        r = rows[:n]
+        if m == "b":
+            return sum(x[0] + x[1] for x in r)
+        if m == "pm":
+            return sum(x[4] - x[5] for x in r)
+        return sum(x[{"g": 0, "a": 1, "ppg": 2, "gwg": 3}[m]] for x in r)
+
+    def serie(rows, cond, jen_bezici=False):
+        best = cur = 0
+        for x in rows:
+            cur = cur + 1 if cond(x) else 0
+            best = max(best, cur)
+        return cur if jen_bezici else best
+
+    def poradi(val, srovnani, kdo, vyssi_lepsi=True):
+        lepsi = sorted([c for c in srovnani if (c[0] > val if vyssi_lepsi else c[0] < val)], key=lambda c: -c[0] if vyssi_lepsi else c[0])
+        stejne = sum(1 for c in srovnani if c[0] == val)
+        return [len(lepsi) + 1, len(srovnani) + 1, stejne, [[c[1][2], c[1][0], c[1][1], c[0]] for c in lepsi[:5]]]
+
+    out = []
+    aktualni = [k for k in rady if k[0] == akt]
+    for key in aktualni:
+        rows = rady[key]
+        n = len(rows)
+        if n < KX_MIN_Z:
+            continue
+        sez, kod_, pid = key
+        poz = pozice.get(key)
+        fakta = []
+        hist = [k for k in rady if k != key and pozice.get(k) == poz and len(rady[k]) >= n]
+        for m, _, _ in KX_METRIKY:
+            v = hodnota(rows, n, m)
+            if v <= 0 and m != "pm":
+                continue
+            sr_l = [(hodnota(rady[k], n, m), k) for k in hist]
+            sr_k = [c for c in sr_l if c[1][1] == kod_]
+            fakta.append({"m": m, "v": v, "n": n, "klub": poradi(v, sr_k, kod_), "liga": poradi(v, sr_l, None)})
+        # běžící série proti nejdelším sériím předchůdců (celá sezóna, stejný post)
+        for m, cond in (("sb", lambda x: x[0] + x[1] > 0), ("sg", lambda x: x[0] > 0)):
+            v = serie(rows, cond, True)
+            if v < 3:
+                continue
+            hist_s = [k for k in rady if k != key and pozice.get(k) == poz]
+            sr_l = [(serie(rady[k], cond), k) for k in hist_s]
+            sr_k = [c for c in sr_l if c[1][1] == kod_]
+            fakta.append({"m": m, "v": v, "n": n, "od": rows[-v][6], "klub": poradi(v, sr_k, kod_), "liga": poradi(v, sr_l, None)})
+        out.append({"id": pid, "k": kod_, "poz": poz, "z": n, "f": fakta})
+    # brankáři
+    for key in [k for k in brank if k[0] == akt]:
+        rows = brank[key]
+        n = len(rows)
+        if n < KX_MIN_Z:
+            continue
+        sez, kod_, pid = key
+        hist = [k for k in brank if k != key and len(brank[k]) >= n]
+        fakta = []
+        for m in ("pc", "so", "v"):
+            def hb(r):
+                r = r[:n]
+                if m == "pc":
+                    sv, ga = sum(x[0] for x in r), sum(x[1] for x in r)
+                    return round(100 * sv / (sv + ga), 2) if sv + ga else None
+                return sum(x[2 if m == "so" else 3] for x in r)
+            v = hb(rows)
+            if v is None or (m != "pc" and v <= 0):
+                continue
+            sr_l = [(hb(brank[k]), k) for k in hist]
+            sr_l = [c for c in sr_l if c[0] is not None]
+            sr_k = [c for c in sr_l if c[1][1] == kod_]
+            fakta.append({"m": m, "v": v, "n": n, "klub": poradi(v, sr_k, kod_), "liga": poradi(v, sr_l, None)})
+        out.append({"id": pid, "k": kod_, "poz": "B", "z": n, "f": fakta})
+    return {"sezona": akt, "od": min(z["_sez"] for z in zc), "hraci": out}
 
 
 def main():
@@ -627,6 +773,7 @@ def main():
     dump(EX / "cisla.json", [[k[0], k[1], k[2], k[3], k[4]] + v for k, v in cisla.items()])
     dump(EX / "pust.json", pust(sorted(vse + ou, key=lambda z: (z["dt"] or "", z["cas"] or "", z["id"]))))
 
+    dump(EX / "kontext_hracu.json", kontext_hracu(vse))
     print(f"Extra: {len(lite)} zápasů, {sum(len(v) for v in serie.values())} hráčských sezón v sériích, {len(stridani)} střídání brankářů")
 
 
