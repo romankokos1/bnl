@@ -66,6 +66,8 @@ def konec(stav):
         return "P"
     if s.strip() == "konec":
         return ""
+    if "kontum" in s:
+        return "K"   # kontumace: skóre je kontumační, góly v zápisu jsou odehrané
     return None  # neznámý stav
 
 
@@ -235,12 +237,20 @@ def kontroly(z, rozpis):
     if rozpis and rozpis.get("dom"):
         k["týmy = rozpis"] = None if [rozpis["dom"], rozpis["hos"]] == [z["d"][0], z["h"][0]] else f"rozpis {rozpis['dom']}-{rozpis['hos']}"
     g = [sum(1 for x in z["goly"] if x[1] == s) for s in (0, 1)]
+    if z["konec"] == "K":
+        k["kontumace"] = f"kontumováno {sk[0]}:{sk[1]}" + ("" if g == sk else f", odehráno {g[0]}:{g[1]}")
+        return k
     k["góly = skóre"] = None if g == sk else f"góly {g[0]}:{g[1]}, skóre {sk[0]}:{sk[1]}"
     if z["tretiny"] and all(t and None not in t for t in z["tretiny"]):
         soucet = [sum(t[s] for t in z["tretiny"]) + ((z["pr"][s] or 0) if z["pr"] else 0) + ((z["sn"][s] or 0) if z["sn"] else 0) for s in (0, 1)]
+        if soucet != sk and z["konec"] in ("P", "SN") and sk[0] != sk[1]:
+            # zdroj někdy neuvádí gól z prodloužení / rozhodující nájezd v hlavičce, je jen ve skóre
+            sw = 0 if sk[0] > sk[1] else 1
+            if soucet[sw] + 1 == sk[sw] and soucet[1 - sw] == sk[1 - sw]:
+                soucet[sw] += 1
         konce = [x for x in z["goly"] if x[0] in (1200, 2400, 3600) and x[6] != "SN"]
         k["třetiny = skóre"] = None if soucet == sk else f"třetiny {soucet[0]}:{soucet[1]}" + (
-            f" (gól v čase {konce[0][0] // 60}:00, konec třetiny – zdroj ho do skóre třetin nezapočítal)" if len(konce) == sum(sk) - sum(soucet) else "")
+            f" (gól v čase {konce[0][0] // 60}:00, konec třetiny – zdroj ho do skóre třetin nezapočítal)" if konce and len(konce) == sum(sk) - sum(soucet) else "")
     else:
         k["třetiny = skóre"] = "třetiny neuvedeny"
     for s in (0, 1):
@@ -252,7 +262,7 @@ def kontroly(z, rozpis):
         gs = sum(r[6] or 0 for r in z["hraci"][s]) if len(z["hraci"]) > s else None
         k[f"G hráčů = zápis ({'dom' if s == 0 else 'hos'})"] = None if gs in (bez_sn, se_sn) else f"soupiska {gs}, zápis {bez_sn}"
         asist = sum(len(x[3]) for x in z["goly"] if x[1] == s)
-        a = (sum(r[7] or 0 for r in z["hraci"][s]) + sum(r[5] or 0 for r in z["brankari"][s])) if len(z["hraci"]) > s else None
+        a = (sum(r[7] or 0 for r in z["hraci"][s]) + sum(r[5] or 0 for r in (z["brankari"][s] if len(z["brankari"]) > s else []))) if len(z["hraci"]) > s else None
         k[f"A hráčů = zápis ({'dom' if s == 0 else 'hos'})"] = None if a == asist else f"soupiska {a}, zápis {asist}"
     bez_id = sum(1 for x in z["goly"] if not x[2])
     k["střelec s ID"] = None if not bez_id else f"{bez_id} gólů bez ID střelce"
