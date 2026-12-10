@@ -22,7 +22,7 @@ Zvlášť docs/zapasy/body.json – bodový náběh v základní části podle d
 Zvlášť docs/zapasy/hraci_body/<rok>.json – bodový náběh hráčů v základní části (bez brankářů):
   z  [[id, datum, kód domácích, kód hostů, skóre d, skóre h, konec], …]  zápasy podle data a času
   h  {ID hráče: [i, strana, G, A, i, strana, G, A, …]}  jen zápasy, kde nastoupil; i = pořadí v z
-  G a A z listiny gólů, rozhodující nájezd se nepočítá
+  G a A z listiny gólů; rozhodující nájezd se počítá jako gól do sezóny 2019/20 (jako oficiální statistiky)
 a docs/zapasy/hraci_body/index.json – {ID hráče: {rok: [kódy klubů, zápasy, G, A]}}
 """
 import json
@@ -67,6 +67,23 @@ def orez(d):
     return max(-3, min(3, d))
 
 
+
+KOREKCE_SOUBOR = Path(__file__).parent / "zapisy_korekce.json"
+KOREKCE = {int(k): v for k, v in json.loads(KOREKCE_SOUBOR.read_text("utf-8")).get("prohra", {}).items()} if KOREKCE_SOUBOR.exists() else {}
+
+
+def konec_ef(z):
+    """Konec zápasu pro body: u kontumace s odehraným skóre podle gólů (nájezdy / prodloužení / základní doba)."""
+    if z["konec"] != "K":
+        return z["konec"]
+    if sorted(z["skore"]) == [0, 5]:
+        return ""
+    if any(g[6] == "SN" for g in z["goly"]):
+        return "SN"
+    if any(g[0] is not None and g[0] > 3600 for g in z["goly"]):
+        return "P"
+    return ""
+
 def body_za(sez, vysl):
     """Body podle systému té doby: do 1999/2000 výhra 2 (i v prodloužení), remíza 1, prohra 0;
     od 2000/01 výhra 3, výhra v prodloužení / na nájezdy 2, remíza 1, prohra v prodloužení / na nájezdy 1."""
@@ -83,7 +100,7 @@ def main():
         d = json.loads(f.read_text("utf-8"))
         sezony.append(d["sezona"])
         for z in d["zapasy"]:
-            if z["faze"] in FAZE and z["skore"] and z["skore"][0] != z["skore"][1]:
+            if z["faze"] in FAZE and z["skore"] and z["skore"][0] != z["skore"][1] and z["konec"] != "K":
                 z["_sez"] = d["sezona"]
                 zapasy.append(z)
             if z["faze"] == "ZC" and z["skore"] and None not in z["skore"]:
@@ -213,10 +230,12 @@ def main():
         w = None if z["skore"][0] == z["skore"][1] else 0 if z["skore"][0] > z["skore"][1] else 1
         for s in (0, 1):
             vyhra = s == w
-            prodl = z["konec"] in ("P", "SN")
+            prodl = konec_ef(z) in ("P", "SN")
             vysl = "R" if w is None else ("VP" if prodl else "V") if vyhra else ("PP" if prodl else "P")
-            b = body_za(z["_sez"], vysl)
             kod = z["d" if s == 0 else "h"][0]
+            if kod in KOREKCE.get(z["id"], []):
+                vysl = "P"   # rozhodnutí svazu (zapisy_korekce.json)
+            b = body_za(z["_sez"], vysl)
             souper = z["h" if s == 0 else "d"][0]
             body[kod][z["_sez"]].append([z["id"], z["dt"], b, z["skore"][s], z["skore"][1 - s], vysl, souper, 1 if s == 0 else 0])
     (OUT / "body.json").write_text(json.dumps(body, ensure_ascii=False, separators=(",", ":")), "utf-8")
@@ -235,18 +254,21 @@ def main():
             g, a = defaultdict(int), defaultdict(int)
             for x in z["goly"]:
                 if x[6] == "SN":
+                    # oficiální statistiky do 2019/20 počítaly rozhodující nájezd jako gól
+                    if x[2] and z["_sez"] <= 2019:
+                        g[(x[1], x[2])] += 1
                     continue
                 if x[2]:
-                    g[x[2]] += 1
+                    g[(x[1], x[2])] += 1   # podle strany: zdroj má výjimečně hráče v obou soupiskách
                 for y in x[3] or []:
-                    a[y] += 1
+                    a[(x[1], y)] += 1
             for st in (0, 1):
                 if len(z["hraci"]) <= st:
                     continue
                 for r in z["hraci"][st]:
                     if r[16] or not r[0]:
                         continue
-                    hh[r[0]] += [i, st, g[r[0]], a[r[0]]]
+                    hh[r[0]] += [i, st, g[(st, r[0])], a[(st, r[0])]]
         for pid, v in hh.items():
             kluby = []
             for j in range(0, len(v), 4):
