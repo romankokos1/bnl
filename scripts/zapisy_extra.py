@@ -7,7 +7,9 @@ Nic se nedopočítává: chybí-li údaj (hráči na ledě, typ gólu, čas bran
 
 extra/zapasy.json   [[id, rok, dt, fáze, dom, hos, skóre d, skóre h, konec, t1 d, t1 h, t2 d, t2 h,
                       manko vítěze, čas vyrovnání (s | null), čas vítězného gólu (s | null), kdo dal první gól 0/1/-1,
-                      střelec prvního gólu, čas prvního gólu], …]
+                      střelec prvního gólu, čas prvního gólu, konec pro body (u kontumace podle gólů),
+                      kluby s prohrou podle rozhodnutí svazu (zapisy_korekce.json)], …]
+                    konec "K" = kontumováno
                     seřazeno podle data a času; „manko vítěze“ = největší ztráta, kterou vítěz během zápasu otočil
 extra/poradi.json   {rok: {"d": [data], kód: [pořadí po každém datu, null = ještě nehrál]}}  základní část
                     body podle systému té doby (do 1999/2000 výhra 2, remíza 1); pořadí: body, body ze vzájemných zápasů, rozdíl a vstřelené góly ze vzájemných zápasů,
@@ -21,6 +23,8 @@ extra/tymy.json     {kód: {rok: {fáze: {
                             v oslabení]}}}}
                     tresty = menší (2), dvojité menší (2+2) a větší (5) s konkrétním hráčem nebo lavicí;
                     gól v přesilovce během trestu = gól soupeře s typem přesilovky v čase trestu; menší trest gól ukončí
+Rozhodující nájezd se v součtech hráčů (soupisky, vs, události, čísla dresů, série) počítá jako gól do sezóny
+2019/20 – stejně jako oficiální statistiky; v rozborech gólů (stav, na ledě, profil) se nepočítá nikdy.
 extra/hraci/<rok>.json  {fáze: {kód: {"t": tým, "h": {ID: hráč}, "p": {"ID|ID": [GF, GA, zápasy spolu]},
                                        "d": [[střelec, asistent, góly], …]}}}
                     hráč = pole H_* níže, tým = pole T_* níže; na ledě = rovnovážný stav 5/5 s oběma brankáři
@@ -31,7 +35,7 @@ extra/toi/<rok>.json  {ID: [i, čas na ledě, v přesilovce, v oslabení, …]} 
 extra/rekordy.json  [[i, čas prvního gólu, nejrychlejší 2 góly týmu [strana, rozpětí, čas, [střelci]],
                       nejrychlejší 3 góly, nejvíc gólů týmu ve třetině [strana, třetina, góly, [střelci]], střely na branku [d, h], trestné minuty [d, h],
                       délka prodloužení do gólu (s), nejvíc zákroků brankáře [ID, zákroky, strana]], …]
-extra/cisla.json    [[rok, fáze, kód, ID, číslo dresu, zápasy, G, A], …]  hráči v poli
+extra/cisla.json    [[rok, fáze, kód, ID, číslo dresu ("" = neuvedeno), zápasy, G, A], …]  hráči v poli
 extra/pust.json     {"t": [[kód, sekundy, od data, do data, od id, do id, běží 1/0], …],
                      "b": [[ID brankáře, kód, sekundy, od data, do data, běží 1/0], …]}  nejdelší doba bez gólu
                     týmu (vstřeleného) a brankáře (obdrženého), napříč zápasy; 150 nejdelších ukončených + běžící
@@ -62,11 +66,14 @@ from pathlib import Path
 OUT = Path(__file__).parent.parent / "docs" / "zapasy"
 EX = OUT / "extra"
 LIGA = ("ZC", "PO")
+# Oficiální statistiky hráčů započítávaly rozhodující nájezd jako gól do sezóny 2019/20 (od 2020/21 už ne).
+# Součty hráčů (soupisky, vs, události, čísla dresů, série) to kopírují; rozbory průběhu (stav, na ledě) nájezd nepočítají.
+SN_GOL_DO = 2019
 
 # hráč
 H = ["z", "g", "a", "a1", "vyr", "ved", "nav", "sniz", "gwg", "t3", "z55", "ot", "pp", "sh", "en", "ts",
      "gf", "ga", "ppgf", "ppga", "shgf", "shga", "toi", "pptoi", "shtoi", "ztoi", "tr", "pim", "trga",
-     "kgf", "kga", "otgf", "otga", "ota", "ppa"]
+     "kgf", "kga", "otgf", "otga", "ota", "ppa", "sng"]
 HI = {k: i for i, k in enumerate(H)}
 # tým
 T = ["z", "gf", "ga", "ppgf", "ppga", "shgf", "shga", "kgf", "kga", "otgf", "otga"]
@@ -91,6 +98,23 @@ def dump(p, obj):
     p.write_text(json.dumps(obj, ensure_ascii=False, separators=(",", ":")), "utf-8")
 
 
+
+KOREKCE_SOUBOR = Path(__file__).parent / "zapisy_korekce.json"
+KOREKCE = {int(k): v for k, v in json.loads(KOREKCE_SOUBOR.read_text("utf-8")).get("prohra", {}).items()} if KOREKCE_SOUBOR.exists() else {}
+
+
+def konec_ef(z):
+    """Konec zápasu pro body: u kontumace s odehraným skóre podle gólů (nájezdy / prodloužení / základní doba)."""
+    if z["konec"] != "K":
+        return z["konec"]
+    if sorted(z["skore"]) == [0, 5]:
+        return ""
+    if any(g[6] == "SN" for g in z["goly"]):
+        return "SN"
+    if any(g[0] is not None and g[0] > 3600 for g in z["goly"]):
+        return "P"
+    return ""
+
 def poradi_sezony(zz):
     """zz: zápasy ZC jedné sezóny podle data. Vrací {"d": data, kód: [pořadí…]}."""
     tymy = sorted({z["d"][0] for z in zz} | {z["h"][0] for z in zz})
@@ -99,12 +123,14 @@ def poradi_sezony(zz):
     data, out = [], {k: [] for k in tymy}
 
     def body(z, s):
+        if [z["d"][0], z["h"][0]][s] in KOREKCE.get(z["id"], []):
+            return 0   # rozhodnutí svazu (zapisy_korekce.json)
         if z["skore"][0] == z["skore"][1]:
             return 1   # remíza (do 2005/06)
         w = 0 if z["skore"][0] > z["skore"][1] else 1
         if z["_sez"] <= 1999:
             return 2 if s == w else 0   # do 1999/2000: výhra 2 body i v prodloužení
-        pr = z["konec"] in ("P", "SN")
+        pr = konec_ef(z) in ("P", "SN")
         return (2 if pr else 3) if s == w else (1 if pr else 0)
 
     def serad():
@@ -200,15 +226,16 @@ def main():
         manko = 0
         cas_vyr, cas_gwg = None, None
         gwg_idx = None
-        wg = [g for g in gl if g[1] == w] if w is not None else []
-        if w is not None and len(wg) > z["skore"][1 - w]:
+        hrany = w is not None and z["konec"] != "K"   # u kontumace se průběh gólů neshoduje se skóre
+        wg = [g for g in gl if g[1] == w] if hrany else []
+        if hrany and len(wg) > z["skore"][1 - w]:
             gwg_idx = id(wg[z["skore"][1 - w]])
             cas_gwg = wg[z["skore"][1 - w]][0]
         stav_pred = []
         for g in gl:
             stav_pred.append((st[0], st[1]))
             st[g[1]] += 1
-            if w is not None:
+            if hrany:
                 manko = max(manko, st[1 - w] - st[w])
             if st[0] == st[1] and cas_gwg is not None and g[0] <= cas_gwg:
                 cas_vyr = g[0]
@@ -221,7 +248,8 @@ def main():
         lite.append([z["id"], sez, z["dt"], faze, kod[0], kod[1], z["skore"][0], z["skore"][1], z["konec"],
                      t1[0], t1[1], (t1[0] or 0) + t2[0] if t2[0] is not None and t1[0] is not None else None,
                      (t1[1] or 0) + t2[1] if t2[1] is not None and t1[1] is not None else None,
-                     manko, cas_vyr, cas_gwg, prvni, gl[0][2] if gl else None, gl[0][0] if gl else None])
+                     manko, cas_vyr, cas_gwg, prvni, gl[0][2] if gl else None, gl[0][0] if gl else None,
+                     konec_ef(z), KOREKCE.get(z["id"], [])])
 
         # ---------- rekordy zápasu ----------
         def nejrychlejsi(n):
@@ -448,6 +476,17 @@ def main():
                 for x in minus:
                     blok_o["h"].setdefault(x, [0] * len(H))[HI["ppga"]] += 1
 
+        # rozhodující nájezd: v H vždy zvlášť ("sng"), do součtů hráčů jen do sezóny 2019/20
+        for g in z["goly"]:
+            if g[6] != "SN" or g[1] is None or not g[2] or g[2] in BR[g[1]]:
+                continue
+            s, o = g[1], 1 - g[1]
+            hraci[sez][faze][kod[s]]["h"].setdefault(g[2], [0] * len(H))[HI["sng"]] += 1
+            if sez <= SN_GOL_DO:
+                soup[sez][faze][kod[s]].setdefault(g[2], [0, 0, 0])[1] += 1
+                vs[g[2]][kod[o]][1] += 1
+                gp[(s, g[2])][0] += 1
+
         # ---------- události a zápasy hráčů ----------
         u = udal[sez]
         for (s, pid), x in gp.items():
@@ -585,7 +624,7 @@ def main():
         idx = zc_idx.get(sez, {})
         dump(EX / "toi" / f"{sez}.json", {pid: [v for r in rows if r[0] in idx for v in (idx[r[0]], r[1], r[2], r[3])] for pid, rows in hh.items()})
     dump(EX / "rekordy.json", rekordy)
-    dump(EX / "cisla.json", [[k[0], k[1], k[2], k[3], k[4]] + v for k, v in cisla.items() if k[4]])
+    dump(EX / "cisla.json", [[k[0], k[1], k[2], k[3], k[4]] + v for k, v in cisla.items()])
     dump(EX / "pust.json", pust(sorted(vse + ou, key=lambda z: (z["dt"] or "", z["cas"] or "", z["id"]))))
 
     print(f"Extra: {len(lite)} zápasů, {sum(len(v) for v in serie.values())} hráčských sezón v sériích, {len(stridani)} střídání brankářů")
