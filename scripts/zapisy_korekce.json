@@ -1,0 +1,13 @@
+{
+  "popis": "Ruční opravy bodů tam, kde oficiální tabulka vychází z rozhodnutí svazu, které zápisy neobsahují. Klíč = ID zápasu, hodnota = kódy klubů, kterým se zápas počítá jako prohra bez bodu. Ostatní výsledky zůstávají podle zápisu.",
+  "zdroje": {
+    "2002/03": "Oficiální konečná tabulka: Slavia 96, Plzeň 71 b.; zápisy u kontumovaných zápasů uvádějí 5:0 pro domácí.",
+    "2010/11": "Kontumace za neoprávněné starty (Plzeň, Mladá Boleslav, Kladno); klubům odebrány body z těchto zápasů, soupeřům zůstal odehraný výsledek."
+  },
+  "prohra": {
+    "8718": ["SLA"], "17194": ["PLZ"],
+    "63554": ["PLZ"], "63557": ["KLA", "MBL"], "63559": ["MBL"], "63567": ["PLZ"], "63572": ["MBL"], "63580": ["PLZ"],
+    "63585": ["MBL"], "63594": ["PLZ"], "63598": ["MBL"], "63607": ["MBL"], "63631": ["PLZ"], "63633": ["MBL"],
+    "63637": ["MBL"], "63639": ["PLZ"], "63648": ["MBL", "KLA"], "63654": ["KLA"], "63655": ["PLZ"], "63669": ["MBL"]
+  }
+}
