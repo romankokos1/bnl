@@ -10,6 +10,7 @@ on:
       - "scripts/zapisy_kontext.py"
       - "scripts/zapisy_analytika.py"
       - "scripts/zapisy_extra.py"
+      - "scripts/zapisy_korekce.json"
 
 permissions:
   contents: write
