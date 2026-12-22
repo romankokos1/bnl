@@ -21,6 +21,7 @@ Zápas v <rok>.json:
                                              buly_vyhrané, buly_celkem, RI, nenastoupil]
   brankari [[...], [...]], řádek: [id, číslo, čas_s, zákroky, inkasované, A, TM, nenastoupil]
   rozsirene  true = zdroj má TOI, střely, hity… (jinak jsou ty hodnoty null)
+  nejlepsi   [ID domácí, ID hosté] nejlepší hráči utkání podle zdroje (od 2008/09; chybí-li, null)
 Co zdroj neuvádí, je null. Nic se nedopočítává.
 """
 import gzip
@@ -159,7 +160,9 @@ def prevod(zaznam, hraci_jmena):
             probl.append(f"gól v {g['cas']}: neznámý tým „{g['tym']}“")
         cas = g["cas_s"]
         usek = {"1. třetina": "1", "2. třetina": "2", "3. třetina": "3", "Prodloužení": "P", "Nájezdy": "SN"}.get(g["usek"], g["usek"])
-        if kon == "SN" and cas == SN_CAS:
+        if kon == "SN" and (cas == SN_CAS or (usek == "P" and cas == 70 * 60)):
+            # u play off a baráže do 2012/13 zdroj zapisuje rozhodující nájezd jako gól v prodloužení v čase 70:00
+            # (konec desetiminutového prodloužení)
             usek = "SN"
         for x in (g.get("plus") or []) + (g.get("minus") or []):
             zapis_jmeno(x, True)
@@ -222,8 +225,20 @@ def prevod(zaznam, hraci_jmena):
         "carovi": ref.get("Čároví rozhodčí") if isinstance(ref.get("Čároví rozhodčí"), list) else [],
         "stat": stat, "goly": goly, "tresty": tresty, "hraci": hraci, "brankari": brankari,
         "rozsirene": rozsirene,
+        "nejlepsi": nejlepsi_hraci(st.get("nejlepsi") or [], hraci, brankari),
     }
     return z, probl
+
+
+def nejlepsi_hraci(seznam, hraci, brankari):
+    """Nejlepší hráči utkání (zdroj uvádí jednoho za každý tým) -> [ID domácí, ID hosté]; strana podle soupisky."""
+    out = [None, None]
+    for j, x in enumerate(seznam[:2]):
+        if not x or not x.get("id"):
+            continue
+        s = next((s for s in (0, 1) if any(r[0] == x["id"] for r in (hraci[s] if len(hraci) > s else []) + (brankari[s] if len(brankari) > s else []))), j)
+        out[s] = x["id"]
+    return out
 
 
 def kontroly(z, rozpis):
