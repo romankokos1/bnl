@@ -61,6 +61,29 @@ Do docs/zapasy/hraci_body/<rok>.json přidává "b": {ID brankáře: [i, strana,
                     rozhodnutí 1 V, 2 P, 3 PP, 4 R (remíza), 0 bez rozhodnutí, 9 neurčeno (podle rozhodnuti.json)
 Remízy (do sezóny 2005/06) jsou ve všech souborech; skóre je pak stejné, manko 0, vítězný gól není.
 extra/brankari.json {ID brankáře: {rok: [kódy klubů, zápasy, zákroky, obdržel]}}  základní část
+extra/klub_vs/<kód>.json  {"akt": [ID hráčů a brankářů klubu v aktuální sezóně],
+                     kód soupeře: {"h": [[ID, Z, G, A, Z po, G po, A po], …],
+                                   "b": [[ID, Z, V, čistá konta, Z po, V po, čistá konta po], …]}}
+                    hráči a brankáři za klub proti soupeři v celé historii; první trojice základní část, druhá play off;
+                    G a A stejně jako vs.json; brankář = zápas s časem v bráně, výhra podle rozhodnuti.json, jinak jediný
+                    brankář vítěze; čisté konto = jediný brankář a soupeř bez gólu; kontumace se u brankářů nepočítají
+extra/hattricky.json  [[i, ID, strana, G, v přesilovce, v oslabení, do prázdné branky, trestné střílení, typ neuveden,
+                      čistý 1/0, třetina se třemi a více góly (1, 2, 3, 4 = prodloužení, 0 = žádná),
+                      nejkratší rozpětí tří po sobě jdoucích gólů hráče v s, post Ú / O / null], …]
+                    čistý hattrick = tři góly zápasu za sebou od jednoho hráče, mezi nimi žádný jiný gól
+extra/udalosti_g.json  [[i, ID, strana, druh, čas v s], …]  vybrané góly: "ts" trestné střílení, "v60" vyrovnání
+                    v poslední minutě základní doby (59:00–59:59), "m1" gól v první minutě zápasu, "ot" gól v prodloužení
+extra/serie_dv.json  [[ID, kód, rok, doma 1 / venku 0, délka, od dt, do dt, běží 1/0], …]  série zápasů s gólem
+                    v domácích / venkovních zápasech hráče za klub v základní části sezóny, od 3 zápasů
+extra/bez_brankare.json  [[i, góly do prázdné branky, góly týmu hrajícího bez brankáře], …]  jen zápasy, kde něco padlo;
+                    podle hráčů na ledě u gólu (bez rozhodujícího nájezdu)
+extra/nejlepsi.json  [[i, ID, strana, brankář 1/0, G, A, výsledek týmu 1 výhra / 0 prohra / 2 remíza], …]  nejlepší hráči
+                    utkání podle zdroje (od 2008/09, u části zápasů chybí); G a A jako v ostatních součtech hráčů
+extra/nejlepsi_serie.json  [[ID, kód, rok, délka, od dt, do dt, běží 1/0], …]  ocenění v po sobě jdoucích zápasech
+                    hráče za klub v sezóně (základní část i play off), od 2; zápas bez údaje o oceněních sérii přeruší
+rekordy.json navíc poslední pole: [[ID, čas na ledě] domácí, [ID, čas na ledě] hosté] hráč s nejvíc časem (od 2013/14)
+                    hráči s aspoň třemi góly v zápase (bez rozhodujícího nájezdu); přesilovka / oslabení podle typu gólu
+                    (5/4, 4/3 … i zápisy PP / SH), do prázdné branky = soupeř bez brankáře na ledě
 """
 import json
 import re
@@ -91,11 +114,13 @@ def goly(z):
 
 
 def sila(typ):
-    m = re.fullmatch(r"(\d)/(\d)", (typ or "").strip())
-    if not m:
-        return None
-    a, b = int(m.group(1)), int(m.group(2))
-    return "PP" if a > b else "SH" if a < b else "EQ"
+    """'5/4' -> 'PP', '4/5' -> 'SH', '5/5' -> 'EQ'; starší zápis slovem PP / SH / EQ ponechá. Jinak None."""
+    t = (typ or "").strip().upper()
+    m = re.fullmatch(r"(\d)/(\d)", t)
+    if m:
+        a, b = int(m.group(1)), int(m.group(2))
+        return "PP" if a > b else "SH" if a < b else "EQ"
+    return t if t in ("PP", "SH", "EQ") else None
 
 
 def dump(p, obj):
@@ -358,6 +383,13 @@ def main():
     udal = defaultdict(lambda: {"u": [], "z": defaultdict(list)})
     zc_hrac = defaultdict(lambda: defaultdict(list))   # rok -> ID -> [(G, A, dt)] základní část
     brankari_zapasy = []                                  # pro střídání: (z, i)
+    kvs = defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: [0] * 6)))   # klub -> soupeř -> ID -> [Z, G, A, Z po, G po, A po]
+    hattricky = []
+    ug = []
+    nej = []
+    bb = []
+    nej_rady = defaultdict(list)   # (ID, kód, rok) -> [(1 ocenění / 0 ne / None neznámo, dt)]
+    dv = defaultdict(list)   # (rok, kód, ID, doma) -> [(G, dt)]
 
     for i, z in enumerate(vse):
         sez, faze = z["_sez"], z["faze"]
@@ -423,9 +455,13 @@ def main():
         sog = stat.get("Střely na branku")
         pim = stat.get("Trestné minuty")
         otg = [g for g in gl if g[6] == "P"]
+        toi_max = []
+        for s_ in (0, 1):
+            tt = [(h[3], h[0]) for h in (z["hraci"][s_] if len(z["hraci"]) > s_ else []) if not h[16] and h[0] and h[3]]
+            toi_max.append([max(tt)[1], max(tt)[0]] if tt else None)
         rekordy.append([i, gl[0][0] if gl else None, nejrychlejsi(2), nejrychlejsi(3), mp,
                         sog if isinstance(sog, list) else None, pim if isinstance(pim, list) else None,
-                        otg[-1][0] - 3600 if z["konec"] == "P" and otg else None, bz])
+                        otg[-1][0] - 3600 if z["konec"] == "P" and otg else None, bz, toi_max if any(toi_max) else None])
 
         # ---------- tým: časy gólů, reakce ----------
         for s in (0, 1):
@@ -652,6 +688,84 @@ def main():
                     zc_hrac[sez][h[0]].append((x[0], x[1], z["dt"]))
         brankari_zapasy.append((z, i))
 
+        # ---------- za klub proti soupeři, hattricky ----------
+        po = 3 if faze == "PO" else 0
+        for s in (0, 1):
+            for h in hr[s]:
+                kvs[kod[s]][kod[1 - s]][h[0]][po] += 1
+        for (s, pid), x in gp.items():
+            r_ = kvs[kod[s]][kod[1 - s]][pid]
+            r_[po + 1] += x[0]
+            r_[po + 2] += x[1]
+        # u play off do 2012/13 zdroj zapisuje rozhodující nájezd jako gól v prodloužení v čase 70:00 – zde se vynechá
+        glh = [g for g in gl if not (g[6] == "P" and konec_ef(z) == "SN")]
+        ht = defaultdict(lambda: [0] * 6)   # G, PP, SH, EN, TS, typ neuveden
+        for g in glh:
+            s = g[1]
+            if not g[2] or g[2] in BR[s]:
+                continue
+            x = ht[(s, g[2])]
+            x[0] += 1
+            t_ = (g[4] or "").strip().upper()
+            sl = sila(g[4])
+            if sl == "PP":
+                x[1] += 1
+            elif sl == "SH":
+                x[2] += 1
+            if g[8] is not None and not any(y in BR[1 - s] for y in g[8]):
+                x[3] += 1
+            if t_ == "TS":
+                x[4] += 1
+            elif sl is None:
+                x[5] += 1
+        for (s, pid), x in ht.items():
+            if x[0] >= 3:
+                moje = [j for j, g in enumerate(glh) if g[1] == s and g[2] == pid]
+                cisty = any(moje[j + 2] - moje[j] == 2 for j in range(len(moje) - 2))
+                per = defaultdict(int)
+                for j in moje:
+                    per[glh[j][6]] += 1
+                tret = max((({"1": 1, "2": 2, "3": 3, "P": 4}.get(k, 0), n) for k, n in per.items()), key=lambda t: t[1])
+                rozpeti = min(glh[moje[j + 2]][0] - glh[moje[j]][0] for j in range(len(moje) - 2))
+                poz = next((h[2] for h in hr[s] if h[0] == pid), None)
+                hattricky.append([i, pid, s] + x + [1 if cisty else 0, tret[0] if tret[1] >= 3 else 0, rozpeti, poz])
+        # vybrané góly
+        st_ = [0, 0]
+        for g in glh:
+            st_[g[1]] += 1
+            s = g[1]
+            if not g[2] or g[2] in BR[s]:
+                continue
+            if (g[4] or "").strip().upper() == "TS":
+                ug.append([i, g[2], s, "ts", g[0]])
+            if g[6] == "3" and 3540 <= g[0] < 3600 and st_[0] == st_[1]:
+                ug.append([i, g[2], s, "v60", g[0]])
+            if g[0] < 60:
+                ug.append([i, g[2], s, "m1", g[0]])
+            if g[6] == "P" and konec_ef(z) == "P":
+                ug.append([i, g[2], s, "ot", g[0]])
+        # góly do prázdné branky a góly hrající šestky bez brankáře
+        en_ = sum(1 for g in gl if g[8] is not None and not any(y in BR[1 - g[1]] for y in g[8]))
+        ea_ = sum(1 for g in gl if g[7] is not None and not any(y in BR[g[1]] for y in g[7]))
+        if en_ or ea_:
+            bb.append([i, en_, ea_])
+        # nejlepší hráči utkání
+        NJ = z.get("nejlepsi") or [None, None]
+        znamo = any(NJ)
+        for s in (0, 1):
+            vys = 2 if w is None else 1 if w == s else 0
+            hrali = {h[0] for h in hr[s]} | {b[0] for b in (z["brankari"][s] if len(z["brankari"]) > s else []) if not b[7] and (b[2] or 0) > 0}
+            if NJ[s]:
+                x = gp.get((s, NJ[s]), [0, 0])
+                nej.append([i, NJ[s], s, 1 if NJ[s] in BR[s] else 0, x[0], x[1], vys])
+            for pid in hrali:
+                nej_rady[(pid, kod[s], sez)].append((None if not znamo else 1 if pid == NJ[s] else 0, z["dt"]))
+        # série s gólem doma / venku (základní část)
+        if faze == "ZC":
+            for s in (0, 1):
+                for h in hr[s]:
+                    dv[(sez, kod[s], h[0], 1 - s)].append((gp.get((s, h[0]), [0])[0], z["dt"]))
+
     # ---------- zápis ----------
     dump(EX / "zapasy.json", lite)
 
@@ -710,6 +824,7 @@ def main():
         d = json.loads(f.read_text("utf-8"))
         zc_idx[int(f.stem)] = {x[0]: j for j, x in enumerate(d["z"])}
     brank_hist = defaultdict(list)   # brankář -> [(i, dt, od začátku, zákroky, obdržel)]
+    kvb = defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: [0] * 6)))   # klub -> soupeř -> brankář -> [Z, V, ČK, Z po, V po, ČK po]
     stridani = []
     for z, i in brankari_zapasy:
         r = rozh.get(f"{z['dt']}|{z['d'][0]}|{z['h'][0]}")
@@ -734,6 +849,15 @@ def main():
                         rk = 9
                 if z["faze"] == "ZC" and z["id"] in zc_idx.get(z["_sez"], {}):
                     hb_b[z["_sez"]][b[0]] += [zc_idx[z["_sez"]][z["id"]], s, b[2], b[3], b[4], rk]
+                if z["konec"] != "K":
+                    vyhral = z["skore"][s] > z["skore"][1 - s]
+                    q = kvb[z["d" if s == 0 else "h"][0]][z["h" if s == 0 else "d"][0]][b[0]]
+                    o_ = 3 if z["faze"] == "PO" else 0
+                    q[o_] += 1
+                    if rk == 1 or (not r and vyhral and len(br) == 1):
+                        q[o_ + 1] += 1
+                    if len(br) == 1 and z["skore"][1 - s] == 0:
+                        q[o_ + 2] += 1
                 brank_hist[b[0]].append((i, z["dt"], 1 if start == b[0] else (0 if start is not None else None), b[3], b[4]))
             if len(br) == 2 and start is not None:
                 prv = [b for b in br if b[0] == start][0]
@@ -774,6 +898,52 @@ def main():
     dump(EX / "pust.json", pust(sorted(vse + ou, key=lambda z: (z["dt"] or "", z["cas"] or "", z["id"]))))
 
     dump(EX / "kontext_hracu.json", kontext_hracu(vse))
+    akt = max(z["_sez"] for z in vse)
+    aktualni = defaultdict(set)
+    for z in vse:
+        if z["_sez"] == akt:
+            for s in (0, 1):
+                k = z["d" if s == 0 else "h"][0]
+                aktualni[k] |= {h[0] for h in (z["hraci"][s] if len(z["hraci"]) > s else []) if not h[16] and h[0]}
+                aktualni[k] |= {b[0] for b in (z["brankari"][s] if len(z["brankari"]) > s else []) if not b[7] and (b[2] or 0) > 0}
+    for k in sorted(set(kvs) | set(kvb)):
+        out = {"akt": sorted(aktualni.get(k, []))}
+        for o in sorted(set(kvs[k]) | set(kvb[k])):
+            out[o] = {"h": [[pid] + v for pid, v in kvs[k][o].items()],
+                      "b": [[pid] + v for pid, v in kvb[k][o].items()]}
+        dump(EX / "klub_vs" / f"{k}.json", out)
+    dump(EX / "hattricky.json", hattricky)
+    dump(EX / "udalosti_g.json", ug)
+    sdv = []
+    for (sez, k, pid, doma), rows in dv.items():
+        cur, od = 0, None
+        for j, (g, dt) in enumerate(rows):
+            if g > 0:
+                if cur == 0:
+                    od = dt
+                cur += 1
+            if (g == 0 or j == len(rows) - 1) and cur >= 3:
+                bezi = g > 0 and j == len(rows) - 1 and sez == akt
+                sdv.append([pid, k, sez, doma, cur, od, dt if g > 0 else rows[j - 1][1], 1 if bezi else 0])
+            if g == 0:
+                cur = 0
+    dump(EX / "serie_dv.json", sdv)
+    dump(EX / "nejlepsi.json", nej)
+    dump(EX / "bez_brankare.json", bb)
+    nser = []
+    for (pid, k, sez), rows in nej_rady.items():
+        cur, od, do = 0, None, None
+        for j, (v, dt) in enumerate(rows + [(0, None)]):
+            if v == 1:
+                if cur == 0:
+                    od = dt
+                cur += 1
+                do = dt
+                continue
+            if cur >= 2:
+                nser.append([pid, k, sez, cur, od, do, 1 if j == len(rows) and sez == akt else 0])
+            cur = 0
+    dump(EX / "nejlepsi_serie.json", nser)
     print(f"Extra: {len(lite)} zápasů, {sum(len(v) for v in serie.values())} hráčských sezón v sériích, {len(stridani)} střídání brankářů")
 
 
