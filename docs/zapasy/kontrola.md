@@ -1,6 +1,6 @@
 # Kontrola zápisů
 
-Vygenerováno 2026-12-22 08:26 UTC.
+Vygenerováno 2026-12-24 14:21 UTC.
 
 Sezóna = rok začátku. „Brankář při gólu“: podle seznamu hráčů na ledě u inkasovaného gólu (bez rozhodujícího nájezdu). „Bez brankáře“ = na ledě nebyl žádný brankář soupisky (prázdná branka), „neurčeno“ = zdroj seznam neuvádí.
 
@@ -8,7 +8,7 @@ Sezóna = rok začátku. „Brankář při gólu“: podle seznamu hráčů na l
 
 | Sezóna | V rozpisu | Neodehráno | Zápasů | Chyby | Góly = skóre | Třetiny = skóre | G = zápis | A = zápis | Na ledě | Brankář v bráně | Bez brankáře | Neurčeno | TOI apod. |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 2026/27 | 189 | 175 | 189 | 0 | 100 % | 100 % | 100 % | 100 % | 100 % | 929 | 55 | 0 | 100 % |
+| 2026/27 | 203 | 161 | 203 | 0 | 100 % | 100 % | 100 % | 100 % | 100 % | 1004 | 58 | 0 | 100 % |
 | 2025/26 | 425 | 0 | 425 | 0 | 100 % | 100 % | 100 % | 100 % | 100 % | 2066 | 111 | 0 | 100 % |
 | 2024/25 | 427 | 0 | 427 | 0 | 100 % | 100 % | 100 % | 100 % | 100 % | 2069 | 128 | 0 | 100 % |
 | 2023/24 | 422 | 0 | 422 | 0 | 100 % | 100 % | 100 % | 100 % | 100 % | 2204 | 113 | 0 | 100 % |
@@ -47,7 +47,7 @@ Sezóna = rok začátku. „Brankář při gólu“: podle seznamu hráčů na l
 
 | Sezóna | ZC | PO | OU | BAR | CUP | ? |
 |---|---|---|---|---|---|---|
-| 2026/27 | 189 | 0 | 0 | 0 | 0 | 0 |
+| 2026/27 | 203 | 0 | 0 | 0 | 0 | 0 |
 | 2025/26 | 364 | 56 | 0 | 5 | 0 | 0 |
 | 2024/25 | 364 | 59 | 0 | 4 | 0 | 0 |
 | 2023/24 | 364 | 54 | 0 | 4 | 0 | 0 |
