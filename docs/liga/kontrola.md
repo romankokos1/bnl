@@ -1,6 +1,6 @@
 # Kontrola dat
 
-Vygenerováno 2026-12-24 14:11 UTC. Poslední zápas v datech: 2026-12-22. Hráčů: 446, zápasů: 8055.
+Vygenerováno 2026-12-24 14:39 UTC. Poslední zápas v datech: 2026-12-22. Hráčů: 446, zápasů: 8055.
 
 ## Upozornění
 
