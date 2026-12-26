@@ -51,7 +51,8 @@ extra/vs.json       {ID hráče: {kód soupeře: [zápasy, G, A]}}
 extra/sb.json       {ID brankáře: {ID střelce: góly}}   brankář v bráně při gólu podle seznamu hráčů na ledě
 extra/serie.json    {rok: {ID: [bodová série, od, do, gólová série, od, do, bez gólu, od, do,
                              běžící bodová, běžící gólová, běžící bez gólu]}}  základní část, zápasy hráče
-extra/udalosti/<rok>.json  {"u": [[i, ID, strana, G, A, příznaky], …], "z": {ID: [i*2+strana, …]}}
+extra/udalosti/<rok>.json  {"u": [[i, ID, strana, G, A, příznaky], …], "z": {ID: [i*2+strana, …]},
+                    "zb": {ID brankáře: [i*2+strana, …]}}  zb = zápasy, ve kterých brankář chytal
                     i = pořadí zápasu v extra/zapasy.json; příznaky: 1 gól v prodloužení, 2 v přesilovce,
                     4 v oslabení, 8 do prázdné branky, 16 vítězný, 32 trestné střílení
 extra/stridani.json [[id, rok, dt, fáze, kód, strana, odešel, přišel, čas, stav, obdržel první, zákroky druhého,
@@ -380,7 +381,7 @@ def main():
     soup = defaultdict(lambda: defaultdict(lambda: defaultdict(dict)))
     vs = defaultdict(lambda: defaultdict(lambda: [0, 0, 0]))
     sb = defaultdict(lambda: defaultdict(int))
-    udal = defaultdict(lambda: {"u": [], "z": defaultdict(list)})
+    udal = defaultdict(lambda: {"u": [], "z": defaultdict(list), "zb": defaultdict(list)})
     zc_hrac = defaultdict(lambda: defaultdict(list))   # rok -> ID -> [(G, A, dt)] základní část
     brankari_zapasy = []                                  # pro střídání: (z, i)
     kvs = defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: [0] * 6)))   # klub -> soupeř -> ID -> [Z, G, A, Z po, G po, A po]
@@ -674,6 +675,9 @@ def main():
         for (s, pid), x in gp.items():
             u["u"].append([i, pid, s, x[0], x[1], x[2]])
         for s in (0, 1):
+            for b in (z["brankari"][s] if len(z["brankari"]) > s else []):
+                if b[0] and not b[7] and (b[2] or 0) > 0:
+                    u["zb"][b[0]].append(i * 2 + s)
             for h in hr[s]:
                 u["z"][h[0]].append(i * 2 + s)
                 x = gp.get((s, h[0]), [0, 0, 0])
