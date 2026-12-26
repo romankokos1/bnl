@@ -2439,20 +2439,25 @@ function renderE(){
     return;
   }
   else if(p==='tym'){
+    if(!ED.ro){$('eOut').innerHTML='<div class="empty">Načítám…</div>';
+      loadUd(Object.keys(ED.zc).map(Number)).then(function(UD){var ro={};
+        UD.forEach(function(d){[['z',0],['zb',1]].forEach(function(q){var M=d[q[0]]||{};Object.keys(M).forEach(function(id){M[id].forEach(function(c){(ro[c]||(ro[c]=[[],[]]))[q[1]].push(id)})})})});
+        ED.ro=ro;renderE()}).catch(function(){chyba('eOut')});
+      return}
     var rows=[],all=$('eSys')&&$('eSys').value==='vse';
     Object.keys(TZ).forEach(function(c){var by={};TZ[c].forEach(function(x){if(x.f==='ZC')(by[x.sez]||(by[x.sez]=[])).push(x)});
       Object.keys(by).forEach(function(s){var L=by[s];s=+s;if(L.length<N||(!all&&s<2000))return;L=L.slice(0,N);
-        var o={k:c,sez:s,b:0,v:0,gf:0,ga:0,p1:0,p2:0,p3:0,pn:0};L.forEach(function(x){o.b+=bodyZ(x.r,x.sez);if(x.r==='V'||x.r==='VP')o.v++;o.gf+=x.gf;o.ga+=x.ga;
-          var z=x.z,t1=z[9+x.s],c2=z[11+x.s];if(z[8]==='K'||t1==null||c2==null){o.pn++;return}var ke=z[19],nav=(ke==='P'||ke==='SN')&&x.gf>x.ga?1:0;o.p1+=t1;o.p2+=c2-t1;o.p3+=x.gf-c2-nav});o.rd=o.gf-o.ga;rows.push(o)})});
+        var o={k:c,sez:s,b:0,v:0,gf:0,ga:0,p1:0,p2:0,p3:0,pn:0},hp={},hb={};L.forEach(function(x){var q=ED.ro[x.i*2+x.s];if(q){q[0].forEach(function(id){hp[id]=1});q[1].forEach(function(id){hb[id]=1})}o.b+=bodyZ(x.r,x.sez);if(x.r==='V'||x.r==='VP')o.v++;o.gf+=x.gf;o.ga+=x.ga;
+          var z=x.z,t1=z[9+x.s],c2=z[11+x.s];if(z[8]==='K'||t1==null||c2==null){o.pn++;return}var ke=z[19],nav=(ke==='P'||ke==='SN')&&x.gf>x.ga?1:0;o.p1+=t1;o.p2+=c2-t1;o.p3+=x.gf-c2-nav});o.rd=o.gf-o.ga;o.hp=Object.keys(hp).length;o.hb=Object.keys(hb).length;o.hr=o.hp+o.hb;rows.push(o)})});
     var sel=K?rows.filter(function(o){return o.k===K}):rows;
     h.push(h3('prvních '+N+' zápasů základní části'+(K?' · '+tm(K):'')+' · malé číslo = pořadí mezi všemi '+rows.length+' sezónami týmů'+(all?'':' od 2000/01')));
     h.push('<div class="filters" style="margin:0 0 8px"><div><label for="eSys">Sezóny</label><select id="eSys"><option value="">od 2000/01 (výhra 3 body)</option><option value="vse"'+(all?' selected':'')+'>všechny (do 1999/00 výhra 2 body)</option></select></div></div>');
     function pr(k,o){return [o[k]+' <span class="muted small">'+eRank(rows,k,o)+'.</span>',o[k]]}
-    h.push(tbl([{k:'sez',t:'Sezóna',l:1},{k:'k',t:'Klub',l:1,s:1},{k:'b',t:'Body'},{k:'v',t:'Výhry'},{k:'gf',t:'Vstřelené'},{k:'ga',t:'Obdržené'},{k:'rd',t:'Rozdíl'},{k:'p1',t:'Góly v 1. třetině'},{k:'p2',t:'Góly ve 2. třetině'},{k:'p3',t:'Góly ve 3. třetině'}],
+    h.push(tbl([{k:'sez',t:'Sezóna',l:1},{k:'k',t:'Klub',l:1,s:1},{k:'b',t:'Body'},{k:'v',t:'Výhry'},{k:'gf',t:'Vstřelené'},{k:'ga',t:'Obdržené'},{k:'rd',t:'Rozdíl'},{k:'p1',t:'Góly v 1. třetině'},{k:'p2',t:'Góly ve 2. třetině'},{k:'p3',t:'Góly ve 3. třetině'},{k:'hr',t:'Hráčů'}],
       sel.map(function(o){var lo=rows.filter(function(x){return x.ga<o.ga}).length+1;return {sez:[sezTxt(o.sez)+let_(o.sez),o.sez],k:[tm(o.k),o.k],b:['<b>'+o.b+'</b> <span class="muted small">'+eRank(rows,'b',o)+'.</span>',o.b],v:o.v,
         gf:[o.gf+' <span class="muted small">'+eRank(rows,'gf',o)+'.</span>',o.gf],ga:[o.ga+' <span class="muted small">'+lo+'.</span>',-o.ga],rd:[(o.rd>0?'+':'')+o.rd,o.rd],
-        p1:pr('p1',o),p2:pr('p2',o),p3:pr('p3',o)}}),{sort:'b',max:400}));
-    h.push('<div class="muted small" style="margin-top:6px">U obdržených gólů je pořadí od nejmenšího počtu, u ostatních od největšího (seřazením sloupce vzestupně najdeš nejméně). Góly ve třetinách podle skóre třetin v zápise; kde chybí, zápas se do třetin nepočítá. Body podle systému té doby, kontumace podle rozhodnutí svazu.</div>');
+        p1:pr('p1',o),p2:pr('p2',o),p3:pr('p3',o),hr:[o.hr+' <span class="muted small">'+eRank(rows,'hr',o)+'.</span> <span class="muted small" title="hráči v poli + brankáři">('+o.hp+'+'+o.hb+')</span>',o.hr]}}),{sort:'b',max:400}));
+    h.push('<div class="muted small" style="margin-top:6px">U obdržených gólů je pořadí od nejmenšího počtu, u ostatních od největšího (seřazením sloupce vzestupně najdeš nejméně). Góly ve třetinách podle skóre třetin v zápise; kde chybí, zápas se do třetin nepočítá. Hráčů = různí hráči, kteří v těchto zápasech nastoupili (v poli + brankáři, kteří chytali); pro celou sezónu zadej počet zápasů celé základní části. Body podle systému té doby, kontumace podle rozhodnutí svazu.</div>');
     setTimeout(function(){var s=$('eSys');if(s)s.onchange=renderE},0);
   }
   else if(p==='ot'||p==='tr2'||p==='dv'){
