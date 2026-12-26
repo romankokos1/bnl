@@ -1,6 +1,6 @@
 # Kontrola zápisů
 
-Vygenerováno 2026-12-24 14:21 UTC.
+Vygenerováno 2026-12-26 18:32 UTC.
 
 Sezóna = rok začátku. „Brankář při gólu“: podle seznamu hráčů na ledě u inkasovaného gólu (bez rozhodujícího nájezdu). „Bez brankáře“ = na ledě nebyl žádný brankář soupisky (prázdná branka), „neurčeno“ = zdroj seznam neuvádí.
 
