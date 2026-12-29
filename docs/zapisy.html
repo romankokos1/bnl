@@ -1892,7 +1892,7 @@ $('nOut').addEventListener('click',function(e){var b=e.target.closest('[data-seg
 /* ---------- Rekordy (zapasy/extra/rekordy.json, zapasy.json, udalosti) ---------- */
 var R_TYP=[['vyhra','Nejvyšší výhry'],['golyT','Nejvíc gólů týmu v zápase'],['golyZ','Nejvíc gólů v zápase'],['tret','Nejvíc gólů týmu ve třetině'],['f2','Nejrychlejší dva góly týmu'],['f3','Nejrychlejší tři góly týmu'],
   ['prvni','Nejrychlejší gól od začátku zápasu'],['sogMax','Nejvíc střel na branku'],['sogMin','Nejméně střel na branku'],['pim','Nejvíc trestných minut týmu'],['ot','Nejdelší prodloužení'],
-  ['hG','Nejvíc gólů hráče v zápase'],['ht','Hattricky'],['htPP','Hattricky jen z přesilovek'],['htC','Čisté hattricky'],['htT','Hattricky v jedné třetině'],['htF','Nejrychlejší hattricky'],['htO','Hattricky obránců'],['htN','Nejvíc hattricků hráče'],['ugts','Proměněná trestná střílení'],['ugv60','Vyrovnání v poslední minutě základní doby'],['ugm1','Gól v první minutě zápasu'],['ugot','Vítězné góly v prodloužení'],['sdv1','Gól v po sobě jdoucích domácích zápasech'],['sdv0','Gól v po sobě jdoucích venkovních zápasech'],['toi','Nejvíc času na ledě v zápase'],['njN','Nejlepší hráč utkání: nejvíc ocenění'],['njS','Nejlepší hráč utkání proti soupeři'],['njB','Nejlepší hráč utkání: brankáři'],['njBB','Nejlepší hráč utkání bez bodu'],['njSer','Nejlepší hráč utkání v po sobě jdoucích zápasech'],['hA','Nejvíc asistencí hráče v zápase'],['hB','Nejvíc bodů hráče v zápase'],['bZ','Nejvíc zákroků brankáře']];
+  ['hG','Nejvíc gólů hráče v zápase'],['ht','Hattricky'],['htPP','Hattricky jen z přesilovek'],['htC','Čisté hattricky'],['htT','Hattricky v jedné třetině'],['htF','Nejrychlejší hattricky'],['htO','Hattricky obránců'],['htN','Nejvíc hattricků hráče'],['ugts','Proměněná trestná střílení'],['ugv60','Vyrovnání v poslední minutě základní doby'],['ugm1','Gól v první minutě zápasu'],['ugot','Vítězné góly v prodloužení'],['sdv1','Gól v po sobě jdoucích domácích zápasech'],['sdv0','Gól v po sobě jdoucích venkovních zápasech'],['toi','Nejvíc času na ledě v zápase'],['njN','Nejlepší hráč utkání: nejvíc ocenění'],['njS','Nejlepší hráč utkání proti soupeři'],['njB','Nejlepší hráč utkání: brankáři'],['njBB','Nejlepší hráč utkání bez bodu'],['njSer','Nejlepší hráč utkání v po sobě jdoucích zápasech'],['hA','Nejvíc asistencí hráče v zápase'],['hB','Nejvíc bodů hráče v zápase'],['bZ','Nejvíc zákroků brankáře'],['pqMax','Nejvíc gólů v přesilovce v zápase'],['pqS0','Přesilovky bez gólu v řadě'],['pqK','Ubráněná oslabení v řadě'],['pqZ','Gól v přesilovce v po sobě jdoucích zápasech'],['pqZ0','Zápasy v řadě s přesilovkou bez gólu'],['pqKZ','Zápasy v řadě bez gólu v oslabení']];
 function rStart(){
   rozsahInit('rOd','rDo');
   if(!$('rFaze').options.length){fillSel($('rFaze'),[['','Základní část i play off'],['ZC','Základní část'],['PO','Play off']],'');fillSel($('rTyp'),R_TYP,'vyhra')}
@@ -1910,6 +1910,7 @@ function renderR(){
   if(t.slice(0,2)==='ug'){rUg(S,F,K,t,okZ);return}
   if(t.slice(0,2)==='nj'){rNej(S,F,K,t,okZ);return}
   if(t.slice(0,3)==='sdv'){rSdv(S,F,K,t);return}
+  if(t.slice(0,2)==='pq'){rPP(S,F,K,t,okZ);return}
   var hr=t==='hG'||t==='hA'||t==='hB';
   var p=hr?loadUd(S):xj('extra/rekordy.json');
   p.then(function(D){
@@ -1949,6 +1950,49 @@ function renderR(){
   }).catch(function(){chyba('rOut')});
 }
 
+/* ---------- Přesilovky a oslabení (zapasy/extra/presilovky.json): z[i] = [[příl., góly, čas, góly v oslabení, sled, vítězný] dom, hos] ---------- */
+var PRS=null;
+function prsLoad(){return PRS?Promise.resolve(PRS):xj('extra/presilovky.json').then(function(d){PRS=d;return d})}
+function ppAgg(L){
+  var o={z:L.length,pn:0,pg:0,kn:0,kg:0,shg:0,shga:0,zp:0,zv:0,z2:0,mx:0,zo:0,zu:0,gv:0,gva:0,gf:0,g:[]};
+  L.forEach(function(x){var q=PRS.z[x.i];if(!q)return;var m=q[x.s],t=q[1-x.s];
+    o.pn+=m[0];o.pg+=m[1];o.kn+=t[0];o.kg+=t[1];o.shg+=m[3];o.shga+=t[3];
+    if(m[0]){o.zp++;if(m[1])o.zv++}if(m[1]>=2)o.z2++;if(m[1]>o.mx)o.mx=m[1];o.g.push(m[1]);
+    if(t[0]){o.zo++;if(!t[1])o.zu++}o.gv+=m[5];o.gva+=t[5];o.gf+=x.gf-(x.z[19]==='SN'&&x.gf>x.ga?1:0)});
+  o.top3=o.g.slice().sort(function(a,b){return b-a}).slice(0,3).reduce(function(a,b){return a+b},0);
+  o.pp=o.pn?o.pg/o.pn:null;o.pk=o.kn?1-o.kg/o.kn:null;return o}
+/* Rekordy: série a nejvíc gólů v přesilovce */
+function rPP(S,F,K,t,okZ){
+  prsLoad().then(function(){
+    var nm=R_TYP.filter(function(q){return q[0]===t})[0][1],AKT=Math.max.apply(null,LITE.map(function(z){return z[1]})),L=[];
+    if(t==='pqMax'){
+      Object.keys(TZ).forEach(function(c){if(K&&c!==K)return;TZ[c].forEach(function(x){if(!okZ(x.z))return;var q=PRS.z[x.i];if(!q||q[x.s][1]<3)return;L.push({v:q[x.s][1],v2:-q[x.s][0],x:x,m:q[x.s]})})});
+      L.sort(function(a,b){return b.v-a.v||b.v2-a.v2||(b.x.dt<a.x.dt?-1:1)});
+    } else {
+      Object.keys(TZ).forEach(function(c){if(K&&c!==K)return;var by={};TZ[c].forEach(function(x){if(okZ(x.z)&&PRS.z[x.i])(by[x.sez+x.f]||(by[x.sez+x.f]=[])).push(x)});
+        Object.keys(by).forEach(function(g){var G=by[g],cur=null,last=G[G.length-1];
+          function konec(x,bezi){if(cur&&cur.v>0){cur.bezi=bezi&&last.sez===AKT;L.push(cur)}cur=null}
+          G.forEach(function(x){var q=PRS.z[x.i],m=q[x.s],o=q[1-x.s];
+            if(t==='pqS0'||t==='pqK'){var sq=(t==='pqS0'?m:o)[4];
+              for(var j=0;j<sq.length;j++){if(sq[j]==='o'){if(!cur)cur={v:0,x:x,od:x.dt,zz:{}};cur.v++;cur.do_=x.dt;cur.zz[x.i]=1}else konec(x)}}
+            else {var ok,neut;
+              if(t==='pqZ'){ok=m[1]>0;neut=false}else if(t==='pqZ0'){ok=m[0]>0&&!m[1];neut=!m[0]}else{ok=o[0]>0&&!o[1];neut=!o[0]}
+              if(neut)return;if(ok){if(!cur)cur={v:0,x:x,od:x.dt,zz:{}};cur.v++;cur.do_=x.dt;cur.zz[x.i]=1}else konec(x)}});
+          konec(last,true)})});
+      L.forEach(function(o){o.nz=Object.keys(o.zz).length});
+      L.sort(function(a,b){return b.v-a.v||(b.od<a.od?-1:1)});
+    }
+    var out=[],lv=null,rank=0;
+    for(var i=0;i<L.length;i++){if(L[i].v!==lv){rank=i+1;lv=L[i].v}if(rank>50)break;L[i].rank=rank;out.push(L[i])}
+    var hd='<h3 class="kh" style="border-top:0;margin-top:0;padding-top:0">'+nm+' <span class="muted">· '+rozsahTxt(S)+' · '+(F?FAZE[F]:'základní část i play off')+(K?' · '+tm(K):'')+'</span></h3>';
+    if(t==='pqMax')$('rOut').innerHTML=hd+tbl([{k:'r',t:'#'},{k:'v',t:'Góly v přesilovce',l:1},{k:'kdo',t:'Klub',l:1,s:1},{k:'dt',t:'Datum',l:1},{k:'se',t:'Sezóna',l:1},{k:'f',t:'Fáze',l:1,s:1},{k:'za',t:'Zápas',l:1,s:1},{k:'sk',t:'Skóre'}],
+      out.map(function(o){var z=o.x.z;return {r:[o.rank+'.',o.rank],v:['<b>'+o.v+'</b> <span class="muted small">z '+o.m[0]+'</span>',o.v],kdo:[tm(o.x.z[4+o.x.s]),z[4+o.x.s]],dt:[datum(z[2]),z[2]],se:[sezTxt(z[1]),z[1]],f:z[3],za:[zapTxt(z),z[4]],sk:[zLink(z),0]}}),{max:200});
+    else $('rOut').innerHTML=hd+tbl([{k:'r',t:'#'},{k:'v',t:t==='pqS0'?'Přesilovek':t==='pqK'?'Oslabení':'Zápasů'}].concat(t==='pqS0'||t==='pqK'?[{k:'nz',t:'Zápasů'}]:[]).concat([{k:'kl',t:'Klub',l:1,s:1},{k:'se',t:'Sezóna',l:1},{k:'f',t:'Fáze',l:1,s:1},{k:'od',t:'Od',l:1},{k:'do',t:'Do',l:1}]),
+      out.map(function(o){return {r:[o.rank+'.',o.rank],v:['<b>'+o.v+'</b>'+(o.bezi?' <span class="tag acc">běží</span>':''),o.v],nz:o.nz,kl:[tm(o.x.z[4+o.x.s]),o.x.z[4+o.x.s]],se:[sezTxt(o.x.sez),o.x.sez],f:o.x.f,od:[datum(o.od),o.od],do:[datum(o.do_),o.do_]}}),{max:200});
+    $('rOut').innerHTML+='<div class="muted small" style="margin-top:6px">Prvních 50 míst včetně dělených. '+(t==='pqMax'?'Od 3 gólů v přesilovce, při shodě dřív méně přesilovek. ':'Série v jedné sezóně a fázi. ')+
+      (t==='pqZ0'||t==='pqKZ'?'Zápasy bez '+(t==='pqZ0'?'přesilovky':'oslabení')+' sérii nepřeruší. ':'')+'Přesilovka = vyloučení soupeře, které se nezrušilo současným trestem; 2+2 jsou dvě. 1999/00–2001/02 jsou góly v přesilovce dopočtené z průběhu trestů.</div>';
+  }).catch(function(){chyba('rOut')});
+}
 /* hattricky (extra/hattricky.json): [i, ID, strana, G, PP, SH, EN, TS, typ neuveden] */
 function rHat(S,F,K,t,okZ){
   xj('extra/hattricky.json').then(function(D){
@@ -2372,7 +2416,7 @@ function kvSekce(KV,K,O,F){
 }
 
 /* ---------- Sezóna: srovnání sezón po stejném počtu zápasů, týmy po N zápasech, série, rozdíly, kariérní maxima, soupeři ---------- */
-var E_POH=[['sez','Sezóna po N zápasech'],['tym','Týmy po N zápasech'],['ot','Prodloužení a nájezdy týmů po N zápasech'],['tr2','Vedení a prohrávání po 2. třetině po N zápasech'],['dv','Body doma a venku po N zápasech'],['nov','Nováčci v extralize po N zápasech'],['serie','Běžící série týmů'],['rozdil','Nejvyšší výhry a porážky klubu'],['max','Kariérní maxima hráčů'],['soup','Koho letos neporazili']];
+var E_POH=[['sez','Sezóna po N zápasech'],['tym','Týmy po N zápasech'],['ot','Prodloužení a nájezdy týmů po N zápasech'],['tr2','Vedení a prohrávání po 2. třetině po N zápasech'],['dv','Body doma a venku po N zápasech'],['nov','Nováčci v extralize po N zápasech'],['serie','Běžící série týmů'],['rozdil','Nejvyšší výhry a porážky klubu'],['max','Kariérní maxima hráčů'],['soup','Koho letos neporazili'],['pp','Přesilovky a oslabení týmů v posledních N zápasech'],['pph','Přesilovky a oslabení týmů po N zápasech']];
 var ED=null;
 function eStart(){
   Promise.all([loadLite(),xj('extra/hattricky.json'),xj('extra/udalosti_g.json'),xj('extra/bez_brankare.json'),Object.keys(HRACI).length?null:fetch('zapasy/hraci.json').then(function(r){return r.json()}).then(function(j){HRACI=j})]).then(function(q){
@@ -2397,6 +2441,7 @@ $('eN').onchange=renderE;
 function eNdef(p,K){
   if(p==='sez')return ED.zc[ED.akt].length;
   if(p==='nov')return 20;
+  if(p==='pp')return 10;
   var dv=p==='dv'?($('eStr')&&$('eStr').value==='1'?1:0):null;
   var n=Object.keys(TZ).filter(function(c){return !K||c===K}).map(function(c){return TZ[c].filter(function(x){return x.sez===ED.akt&&x.f==='ZC'&&(dv==null||x.s===dv)}).length}).filter(function(n){return n>0});
   return n.length?Math.min.apply(null,n):1;
@@ -2405,7 +2450,7 @@ function eRank(L,k,o){var v=o[k];return L.filter(function(x){return x[k]>v}).len
 function renderE(){
   if(!ED)return;
   var p=$('ePoh').value,K=$('eKlub').value,nIn=$('eN');
-  var nUse=p==='sez'||p==='tym'||p==='ot'||p==='tr2'||p==='dv'||p==='nov';$('eNw').hidden=!nUse;
+  var nUse=p==='sez'||p==='tym'||p==='ot'||p==='tr2'||p==='dv'||p==='nov'||p==='pp'||p==='pph';$('eNw').hidden=!nUse;
   var N=+nIn.value||eNdef(p,K);if(nUse&&!nIn.value)nIn.value=N;
   var h=[],AKT=ED.akt,nm=E_POH.filter(function(x){return x[0]===p})[0][1];
   function h3(t){return '<h3 class="kh" style="border-top:0;margin-top:0;padding-top:0">'+nm+' <span class="muted">· '+t+'</span></h3>'}
@@ -2499,6 +2544,45 @@ function renderE(){
         '<div class="muted small" style="margin-top:6px">Nováček = hráč, který v databázi (od '+sezTxt(prv)+') nastoupil poprvé v dané sezóně; hráči z první sezóny databáze se nepočítají. Jako nováček se počítá i hráč, který hrál před rokem 1993 československou ligu nebo se vrátil ze zahraničí. Rozhodující nájezd se do 2019/20 počítá jako gól.</div>';
     }).catch(function(){chyba('eOut')});
     return;
+  }
+  else if(p==='pp'||p==='pph'){
+    if(!PRS){$('eOut').innerHTML='<div class="empty">Načítám…</div>';prsLoad().then(renderE).catch(function(){chyba('eOut')});return}
+    function bunka(a,b,pc){return b?['<b>'+a+'</b>/'+b+' <span class="muted small">'+des(100*pc,1)+' %</span>',pc]:['–',-1e9]}
+    if(p==='pp'){
+      var rows=[],rows2=[];
+      Object.keys(TZ).forEach(function(c){var L=TZ[c].filter(function(x){return x.sez===AKT&&x.f==='ZC'});if(!L.length)return;
+        var o=ppAgg(L.slice(-N)),s=ppAgg(L);o.k=c;o.s=s;rows.push(o);s.k=c;s.d=ppAgg(L.filter(function(x){return x.s===0}));s.v=ppAgg(L.filter(function(x){return x.s===1}));rows2.push(s)});
+      h.push(h3('posledních '+N+' zápasů základní části '+sezTxt(AKT)+' · sezóna = všechny zápasy'));
+      h.push(tbl([{k:'k',t:'Klub',l:1,s:1},{k:'z',t:'Z'},{k:'pp',t:'Góly'},{k:'zv',t:'Zápasy s gólem',ti:'Zápasy s gólem v přesilovce z počtu zápasů s přesilovkou'},{k:'z2',t:'2+ v zápase',ti:'Zápasy se 2 a více góly v přesilovce'},{k:'mx',t:'Nejvíc v zápase'},{k:'t3',t:'Ve 3 nejlepších zápasech',ti:'Góly v přesilovce ve 3 zápasech s jejich nejvyšším počtem a jejich podíl'},
+        {k:'pk',t:'Ubráněno'},{k:'zu',t:'Zápasy bez gólu',ti:'Zápasy bez obdrženého gólu v oslabení z počtu zápasů s oslabením'},{k:'sh',t:'Góly v oslabení',ti:'vstřelené : obdržené'},{k:'spp',t:'Přesilovky'},{k:'spk',t:'Oslabení'}],
+        rows.filter(function(o){return !K||o.k===K}).map(function(o){return {k:[tm(o.k),o.k],z:o.z,pp:bunka(o.pg,o.pn,o.pp),zv:o.zp?['<b>'+o.zv+'</b> z '+o.zp,o.zv/o.zp]:['–',-1e9],z2:o.z2,mx:o.mx,
+          t3:o.pg?[o.top3+' <span class="muted small">'+des(100*o.top3/o.pg,0)+' %</span>',o.top3/o.pg]:['–',-1e9],pk:bunka(o.kn-o.kg,o.kn,o.pk),zu:o.zo?['<b>'+o.zu+'</b> z '+o.zo,o.zu/o.zo]:['–',-1e9],
+          sh:[o.shg+':'+o.shga,o.shg-o.shga],spp:[des(100*o.s.pp,1)+' %',o.s.pp],spk:[des(100*o.s.pk,1)+' %',o.s.pk]}}),{sort:'pp',grp:'<tr><th></th><th></th><th colspan="5" class="grp">Přesilovky</th><th colspan="3" class="grp">Oslabení</th><th colspan="2" class="grp">Celá sezóna</th></tr>'}));
+      if(K){var GL=TZ[K].filter(function(x){return x.sez===AKT&&x.f==='ZC'}),od=GL.length-N;
+        h.push('<h3 class="kh">Zápasy '+tm(K)+' <span class="muted">· '+sezTxt(AKT)+(od>0?' · posledních '+N+' = č. '+(od+1)+'–'+GL.length:'')+'</span></h3>'+tbl([{k:'n',t:'#'},{k:'dt',t:'Datum',l:1},{k:'o',t:'Soupeř',l:1,s:1},{k:'m',t:'',l:1,s:1},{k:'sk',t:'Skóre'},{k:'pp',t:'Přesilovky',ti:'góly / přesilovky'},{k:'pt',t:'Čas v přesilovce'},{k:'pk',t:'Oslabení',ti:'obdržené góly / oslabení'},{k:'sh',t:'Góly v oslabení',ti:'vstřelené : obdržené'}],
+          GL.map(function(x,j){var q=PRS.z[x.i]||[[0,0,0,0],[0,0,0,0]],m=q[x.s],t=q[1-x.s];
+            return {n:j+1,dt:[datum(x.dt),x.dt],o:[tm(x.o),x.o],m:x.s===0?'doma':'venku',sk:[zLink(x.z),j],pp:[(m[1]?'<b>'+m[1]+'</b>':'0')+'/'+m[0],m[1]],pt:[mmss(m[2]),m[2]],pk:[(t[1]?'<b>'+t[1]+'</b>':'0')+'/'+t[0],t[1]],sh:[m[3]+':'+t[3],m[3]-t[3]]}}).reverse(),{max:100}));
+      }
+      h.push('<h3 class="kh">Doma a venku, rozhodující góly <span class="muted">· celá základní část '+sezTxt(AKT)+'</span></h3>');
+      h.push(tbl([{k:'k',t:'Klub',l:1,s:1},{k:'pd',t:'Přesilovky doma'},{k:'pv',t:'Přesilovky venku'},{k:'kd',t:'Oslabení doma'},{k:'kv',t:'Oslabení venku'},{k:'po',t:'Podíl gólů z přesilovek',ti:'Góly v přesilovce z všech vstřelených gólů (bez rozhodujících nájezdů)'},{k:'gv',t:'Vítězné góly z přesilovky'},{k:'gva',t:'Prohry vítězným gólem soupeře z přesilovky'}],
+        rows2.filter(function(o){return !K||o.k===K}).map(function(o){return {k:[tm(o.k),o.k],pd:bunka(o.d.pg,o.d.pn,o.d.pp),pv:bunka(o.v.pg,o.v.pn,o.v.pp),kd:bunka(o.d.kn-o.d.kg,o.d.kn,o.d.pk),kv:bunka(o.v.kn-o.v.kg,o.v.kn,o.v.pk),
+          po:o.gf?[des(100*o.pg/o.gf,0)+' % <span class="muted small">'+o.pg+' z '+o.gf+'</span>',o.pg/o.gf]:['–',-1e9],gv:o.gv,gva:o.gva}}),{sort:'gv'}));
+      h.push('<div class="muted small" style="margin-top:6px">Přesilovka = vyloučení soupeře, které se nezrušilo současným trestem; 2+2 jsou dvě. Čas v přesilovce podle průběhu trestů.</div>');
+    } else {
+      var all=$('eSys')&&$('eSys').value==='vse',rows=[];
+      Object.keys(TZ).forEach(function(c){var by={};TZ[c].forEach(function(x){if(x.f==='ZC')(by[x.sez]||(by[x.sez]=[])).push(x)});
+        Object.keys(by).forEach(function(s){var L=by[s];s=+s;if(L.length<N||(!all&&s<2002))return;var o=ppAgg(L.slice(0,N));o.k=c;o.sez=s;
+          o.zvr=o.zp?o.zv/o.zp:0;o.zur=o.zo?o.zu/o.zo:0;o.pk_=o.pk==null?0:o.pk;o.pp_=o.pp==null?0:o.pp;rows.push(o)})});
+      var sel=K?rows.filter(function(o){return o.k===K}):rows,OD=PRS.odhad||[];
+      h.push(h3('prvních '+N+' zápasů základní části'+(K?' · '+tm(K):'')+' · malé číslo = pořadí mezi všemi '+rows.length+' sezónami týmů'+(all?'':' od 2002/03')));
+      h.push('<div class="filters" style="margin:0 0 8px"><div><label for="eSys">Sezóny</label><select id="eSys"><option value="">od 2002/03</option><option value="vse"'+(all?' selected':'')+'>všechny od 1993/94</option></select></div></div>');
+      function pr(v,k,o){return v+' <span class="muted small">'+eRank(rows,k,o)+'.</span>'}
+      h.push(tbl([{k:'sez',t:'Sezóna',l:1},{k:'k',t:'Klub',l:1,s:1},{k:'pp',t:'Přesilovky'},{k:'zv',t:'Gól v přesilovce v zápasech'},{k:'pg',t:'Góly v přesilovce'},{k:'pk',t:'Ubráněná oslabení'},{k:'zu',t:'Bez gólu v oslabení v zápasech'},{k:'sh',t:'Góly v oslabení',ti:'vstřelené : obdržené'}],
+        sel.map(function(o){return {sez:[sezTxt(o.sez)+let_(o.sez)+(OD.indexOf(o.sez)>=0?' <span class="muted small" title="Zápis typ gólu neuvádí, góly v přesilovce a oslabení dopočtené z průběhu trestů">odhad</span>':''),o.sez],k:[tm(o.k),o.k],
+          pp:[pr('<b>'+o.pg+'</b>/'+o.pn+' '+des(100*o.pp_,1)+' %','pp_',o),o.pp_],zv:[pr(o.zv+' z '+o.zp,'zvr',o),o.zvr],pg:[pr(o.pg,'pg',o),o.pg],pk:[pr('<b>'+(o.kn-o.kg)+'</b>/'+o.kn+' '+des(100*o.pk_,1)+' %','pk_',o),o.pk_],zu:[pr(o.zu+' z '+o.zo,'zur',o),o.zur],sh:[o.shg+':'+o.shga,o.shg-o.shga]}}),{sort:'pp',max:400}));
+      h.push('<div class="muted small" style="margin-top:6px">Přesilovka = vyloučení soupeře, které se nezrušilo současným trestem; 2+2 jsou dvě. Pořadí u zápasů podle podílu. Do 2001/02 zapisoval zdroj typy gólů méně spolehlivě; 1999/00–2001/02 je typ gólu dopočtený z průběhu trestů.</div>');
+      setTimeout(function(){var s=$('eSys');if(s)s.onchange=renderE},0);
+    }
   }
   else if(p==='serie'){
     var T=[['v','Výhry v řadě',function(r){return r==='V'||r==='VP'}],['vr','Výhry v řádné hrací době',function(r){return r==='V'}],['b','Zápasy s bodem',function(r){return r!=='P'}],['n','Zápasy bez výhry',function(r){return r!=='V'&&r!=='VP'}],['p','Prohry v řadě',function(r){return r==='P'||r==='PP'}]],rows=[];
