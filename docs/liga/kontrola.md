@@ -1,6 +1,6 @@
 # Kontrola dat
 
-Vygenerováno 2026-12-26 18:54 UTC. Poslední zápas v datech: 2026-12-26. Hráčů: 447, zápasů: 8062.
+Vygenerováno 2026-12-29 08:40 UTC. Poslední zápas v datech: 2026-12-28. Hráčů: 447, zápasů: 8069.
 
 ## Upozornění
 
@@ -12,7 +12,7 @@ Zápas je v datech, pokud v něm nastoupil aspoň jeden hráč, jehož kariéru 
 
 | Sezóna | Zápasů | Hráčů na zápas | Góly sedí |
 |---|---|---|---|
-| 2026/27 | 210 | 40.5 | 100 % |
+| 2026/27 | 217 | 40.5 | 100 % |
 | 2025/26 | 420 | 34.6 | 65 % |
 | 2024/25 | 423 | 28.7 | 44 % |
 | 2023/24 | 418 | 24.5 | 27 % |
@@ -43,17 +43,17 @@ Zápas je v datech, pokud v něm nastoupil aspoň jeden hráč, jehož kariéru 
 
 | Klub | Hráčů | Brankářů | Řádků |
 |---|---|---|---|
-| CEB | 28 | 3 | 6739 |
-| KLA | 31 | 2 | 5822 |
-| KOM | 33 | 3 | 8836 |
-| KVA | 24 | 2 | 4506 |
-| LIB | 26 | 2 | 6669 |
-| LIT | 34 | 3 | 6446 |
-| MBL | 31 | 2 | 7365 |
-| MHK | 28 | 4 | 8107 |
-| OLO | 26 | 3 | 7964 |
-| PCE | 35 | 2 | 8722 |
-| PLZ | 24 | 2 | 4902 |
-| SPA | 32 | 3 | 5715 |
-| TRI | 28 | 2 | 10273 |
-| VIT | 32 | 2 | 5139 |
+| CEB | 28 | 3 | 6759 |
+| KLA | 31 | 2 | 5842 |
+| KOM | 33 | 3 | 8856 |
+| KVA | 24 | 2 | 4526 |
+| LIB | 26 | 2 | 6689 |
+| LIT | 34 | 3 | 6466 |
+| MBL | 31 | 2 | 7388 |
+| MHK | 28 | 4 | 8127 |
+| OLO | 26 | 3 | 7985 |
+| PCE | 35 | 2 | 8741 |
+| PLZ | 24 | 2 | 4921 |
+| SPA | 32 | 3 | 5736 |
+| TRI | 28 | 2 | 10293 |
+| VIT | 32 | 2 | 5158 |
