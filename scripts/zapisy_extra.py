@@ -55,6 +55,14 @@ extra/udalosti/<rok>.json  {"u": [[i, ID, strana, G, A, příznaky], …], "z": 
                     "zb": {ID brankáře: [i*2+strana, …]}}  zb = zápasy, ve kterých brankář chytal
                     i = pořadí zápasu v extra/zapasy.json; příznaky: 1 gól v prodloužení, 2 v přesilovce,
                     4 v oslabení, 8 do prázdné branky, 16 vítězný, 32 trestné střílení
+extra/presilovky.json  {"odhad": [sezóny], "z": [[[přesilovky, góly v přesilovce, čas v přesilovce s, góly v oslabení,
+                      sled "o"/"g", vítězný gól z přesilovky 1/0] domácí, totéž hosté] | null, …]}  pořadí jako extra/zapasy.json;
+                    u kontumace podle odehraných událostí (vítězný gól se neurčuje), null = bez trestů i gólů
+                    přesilovka = vyloučení soupeře (menší, 2+2 jako dvě, větší a do konce utkání jako větší), které
+                    se nezrušilo se současným stejným trestem druhého týmu – stejně počítá oficiální statistika;
+                    čas v přesilovce = rekonstrukce průběhu trestů (nejvýš dva tresty naráz, menší trest ukončí gól);
+                    góly podle typu v zápise, v sezónách "odhad" (zápis typ gólu neuvádí) podle rekonstrukce;
+                    sled = přesilovky a góly v nich v pořadí, jak přišly
 extra/stridani.json [[id, rok, dt, fáze, kód, strana, odešel, přišel, čas, stav, obdržel první, zákroky druhého,
                       obdržel druhý, výsledek V/P, další zápas odešlého: [dt, chytal od začátku 1/0/null, zákroky,
                       obdržel] | null], …]
@@ -122,6 +130,108 @@ def sila(typ):
         a, b = int(m.group(1)), int(m.group(2))
         return "PP" if a > b else "SH" if a < b else "EQ"
     return t if t in ("PP", "SH", "EQ") else None
+
+
+def pp_tresty(z):
+    """Vyloučení ovlivňující počet hráčů po zrušení současných stejných trestů: [(čas, strana, 'm'/'M', délka, hráč)]."""
+    by = defaultdict(lambda: [[], []])
+    for p in z.get("tresty") or []:
+        t, s_, pid, mi = p[0], p[1], p[2], p[3]
+        if t is None or s_ not in (0, 1):
+            continue
+        L = [("m", 120)] if mi == 2 else [("m", 120), ("m", 120)] if mi == 4 else [("M", 300)] if mi in (5, 25) \
+            else [("m", 120), ("M", 300)] if mi == 7 else []
+        by[t][s_].extend((k, d, pid) for k, d in L)
+    out = []
+    for t in sorted(by):
+        a, b = by[t]
+        for k in ("m", "M"):
+            A = [x for x in a if x[0] == k]
+            B = [x for x in b if x[0] == k]
+            for j in range(min(len(A), len(B))):
+                a.remove(A[j])
+                b.remove(B[j])
+        for s_, L in ((0, a), (1, b)):
+            out.extend((t, s_, k, d, pid) for k, d, pid in L)
+    return out
+
+
+def pp_prubeh(P, gl):
+    """Rekonstrukce početních stavů. Vrací (intervaly [strana v přesilovce, od, do], {id gólu: výhoda střelce
+    1 přesilovka / -1 oslabení / 0}). Nejvýš dva tresty týmu naráz snižují počet hráčů, další čekají;
+    další trest téhož hráče (2+2) navazuje až po předchozím; menší trest ukončí gól soupeře v přesilovce."""
+    akt, fronta = [[], []], [[], []]   # akt: {"e": konec, "k": m/M, "p": hráč, "d": délka, "w": čeká za trestem téhož hráče}
+    useky, cur, adv_g = [], None, []
+    konec = max([3600] + [g[0] for g in gl] + [p[0] for p in P])
+
+    def vyhoda():
+        n0, n1 = (sum(1 for a in akt[x] if not a["w"]) for x in (0, 1))
+        return 0 if n1 > n0 else 1 if n0 > n1 else None
+
+    def pust(t):
+        for s_ in (0, 1):
+            while sum(1 for a in akt[s_] if not a["w"]) < 2 and fronta[s_]:
+                k, d, pid = fronta[s_].pop(0)
+                pred = [a for a in akt[s_] if pid and a["p"] == pid]
+                if pred:
+                    st = max(a["e"] for a in pred)
+                    akt[s_].append({"e": st + d, "k": k, "p": pid, "d": d, "w": True})
+                else:
+                    akt[s_].append({"e": t + d, "k": k, "p": pid, "d": d, "w": False})
+
+    def odeber(s_, a, t, gol):
+        akt[s_].remove(a)
+        dalsi = sorted([x for x in akt[s_] if x["w"] and a["p"] and x["p"] == a["p"]], key=lambda x: x["e"])
+        if dalsi:
+            dalsi[0]["w"] = False
+            if gol:   # trest ukončený gólem: navazující trest téhož hráče začíná hned
+                posun = dalsi[0]["e"] - dalsi[0]["d"] - t
+                for x in dalsi:
+                    x["e"] -= posun
+
+    def stav(t):
+        nonlocal cur
+        a = vyhoda()
+        if cur and cur[0] != a:
+            cur[2] = t
+            useky.append(cur)
+            cur = None
+        if a is not None and cur is None:
+            cur = [a, t, None]
+
+    def tick(t):
+        while True:
+            e = [a["e"] for s_ in (0, 1) for a in akt[s_] if not a["w"] and a["e"] <= t]
+            if not e:
+                break
+            m = min(e)
+            for s_ in (0, 1):
+                for a in [a for a in akt[s_] if not a["w"] and a["e"] == m]:
+                    odeber(s_, a, m, False)
+            pust(m)
+            stav(m)
+
+    casy = sorted(set([p[0] for p in P] + [g[0] for g in gl]))
+    for t in casy:
+        tick(t)
+        for g in [g for g in gl if g[0] == t]:
+            a = vyhoda()
+            adv_g.append((id(g), 1 if a == g[1] else -1 if a == 1 - g[1] else 0))
+            if a == g[1] and g[4] != "TS":
+                mins = sorted([x for x in akt[1 - g[1]] if x["k"] == "m" and not x["w"]], key=lambda x: x["e"])
+                if mins:
+                    odeber(1 - g[1], mins[0], t, True)
+                    pust(t)
+                stav(t)
+        for p in [p for p in P if p[0] == t]:
+            fronta[p[1]].append((p[2], p[3], p[4]))
+        pust(t)
+        stav(t)
+    tick(konec)
+    if cur:
+        cur[2] = konec
+        useky.append(cur)
+    return useky, dict(adv_g)
 
 
 def dump(p, obj):
@@ -391,6 +501,8 @@ def main():
     bb = []
     nej_rady = defaultdict(list)   # (ID, kód, rok) -> [(1 ocenění / 0 ne / None neznámo, dt)]
     dv = defaultdict(list)   # (rok, kód, ID, doma) -> [(G, dt)]
+    pres = []                 # přesilovky po zápasech, viz extra/presilovky.json
+    pres_typ = defaultdict(lambda: [0, 0])   # rok -> [góly v přesilovce podle zápisu, podle rekonstrukce]
 
     for i, z in enumerate(vse):
         sez, faze = z["_sez"], z["faze"]
@@ -429,6 +541,24 @@ def main():
                      (t1[1] or 0) + t2[1] if t2[1] is not None and t1[1] is not None else None,
                      manko, cas_vyr, cas_gwg, prvni, gl[0][2] if gl else None, gl[0][0] if gl else None,
                      konec_ef(z), KOREKCE.get(z["id"], [])])
+
+        # ---------- přesilovky a oslabení ----------
+        if not z.get("tresty") and not gl:   # nehráno (např. kontumace bez utkání)
+            pres.append(None)
+        else:
+            P_ = pp_tresty(z)
+            useky, adv = pp_prubeh(P_, gl)
+            row = []
+            for s in (0, 1):
+                ev = sorted([(p[0], 0, "o") for p in P_ if p[1] == 1 - s])
+                gz = [g for g in gl if g[1] == s]
+                row.append({"n": sum(1 for p in P_ if p[1] == 1 - s), "t": sum(u[2] - u[1] for u in useky if u[0] == s),
+                            "z": [(g[0], sila(g[4]), id(g) == gwg_idx) for g in gz],
+                            "r": [(g[0], "PP" if adv.get(id(g)) == 1 and g[4] != "TS" else "SH" if adv.get(id(g)) == -1 and g[4] != "TS" else "EQ",
+                                   id(g) == gwg_idx) for g in gz], "ev": ev})
+                pres_typ[sez][0] += sum(1 for g in gz if sila(g[4]) == "PP")
+                pres_typ[sez][1] += sum(1 for g in gz if adv.get(id(g)) == 1 and g[4] != "TS")
+            pres.append((sez, row))
 
         # ---------- rekordy zápasu ----------
         def nejrychlejsi(n):
@@ -934,6 +1064,23 @@ def main():
     dump(EX / "serie_dv.json", sdv)
     dump(EX / "nejlepsi.json", nej)
     dump(EX / "bez_brankare.json", bb)
+    # sezóny, kde zápis typ gólu v přesilovce téměř neuvádí -> góly podle rekonstrukce
+    odhad = sorted(r for r, (a, b) in pres_typ.items() if b >= 50 and a < 0.3 * b)
+    pz = []
+    for x in pres:
+        if x is None:
+            pz.append(None)
+            continue
+        sez_, row = x
+        o = []
+        for r in row:
+            gg = r["r"] if sez_ in odhad else r["z"]
+            pg = [g for g in gg if g[1] == "PP"]
+            ev = sorted(r["ev"] + [(g[0], 1, "g") for g in pg])
+            o.append([r["n"], len(pg), r["t"], sum(1 for g in gg if g[1] == "SH"), "".join(e[2] for e in ev),
+                      1 if any(g[2] for g in pg) else 0])
+        pz.append(o)
+    dump(EX / "presilovky.json", {"odhad": odhad, "z": pz})
     nser = []
     for (pid, k, sez), rows in nej_rady.items():
         cur, od, do = 0, None, None
