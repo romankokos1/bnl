@@ -38,19 +38,29 @@ table{width:100%;border-collapse:collapse}
 th{font-size:12px;color:var(--tx2);font-weight:500;text-align:left;padding:0 6px 6px}
 td{padding:2px 4px;border-top:1px solid var(--bd)}
 td:first-child,th:first-child{width:30px;text-align:center}
-td:nth-child(n+3),th:nth-child(n+3){width:92px}
+td:nth-child(3),th:nth-child(3),td:nth-child(4),th:nth-child(4){width:84px}
+td:nth-child(5),th:nth-child(5){width:104px}td:nth-child(6),th:nth-child(6){width:96px;white-space:nowrap}
+td select{height:30px;padding:0 4px}
+td button{height:28px;width:26px;padding:0;margin-left:2px}td button:disabled{opacity:.3;cursor:default}
+.tw{overflow-x:auto}.tw table{min-width:560px}
+.vel{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px 20px}
+.vel label{display:flex;justify-content:space-between}
+.vel output{color:var(--tx);font-variant-numeric:tabular-nums}
+textarea{width:100%;height:220px;margin-top:12px;border:1px solid var(--bd2);border-radius:4px;padding:8px;font:12px/1.45 ui-monospace,Menlo,Consolas,monospace;white-space:pre;overflow:auto;resize:vertical}
 td input[type=text]{height:30px;border-color:transparent;background:transparent}
 td input[type=text]:hover,td input[type=text]:focus{border-color:var(--bd2);background:#fff}
-td:nth-child(n+3) input{text-align:center;font-weight:600}
+td:nth-child(3) input,td:nth-child(4) input{text-align:center;font-weight:600}
 tr.off td:nth-child(n+2){opacity:.5}
 input[type=checkbox]{width:16px;height:16px;accent-color:var(--btn);vertical-align:middle}
 .out{position:sticky;top:20px}
 canvas{display:block;width:100%;height:auto;border:1px solid var(--bd);touch-action:pan-y}
 canvas.drag{cursor:grab}
+#blok{background:#fff;border:1px solid var(--bd)}
+[hidden]{display:none!important}
 .out .row{margin-top:12px}
 #err{color:#B3261E;margin:0 0 12px}
 #stav{font-size:12px;color:var(--tx2);margin:10px 0 0}
-@media(max-width:900px){main{grid-template-columns:1fr;padding:12px}.out{position:static;order:-1;max-width:420px;width:100%;margin:auto}}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr);padding:12px}.out{position:static;order:-1;max-width:420px;width:100%;margin:auto}}
 </style>
 </head>
 <body>
@@ -68,13 +78,22 @@ canvas.drag{cursor:grab}
   </section>
   <section class="two" id="strany"></section>
   <section>
-    <table><thead><tr><th></th><th>Údaj</th><th id="th0"></th><th id="th1"></th></tr></thead><tbody id="tab"></tbody></table>
+    <div class="tw"><table><thead><tr><th></th><th>Údaj</th><th id="th0"></th><th id="th1"></th><th>Zvýraznit</th><th></th></tr></thead><tbody id="tab"></tbody></table></div>
     <div class="row" style="margin-top:10px"><button type="button" id="pridat">Přidat řádek</button></div>
+  </section>
+  <section>
+    <h2>Velikosti a barvy</h2>
+    <div class="vel" id="vel"></div>
+    <div class="row" style="margin-top:14px"><button type="button" id="vych">Vrátit výchozí nastavení</button></div>
   </section>
 </div>
 <div class="out">
+  <div class="seg" id="vystup"><button type="button" data-v="o" aria-pressed="true">Obrázek</button><button type="button" data-v="k" aria-pressed="false">HTML do článku</button></div>
   <canvas id="c" width="1200" height="1500" role="img" aria-label="Náhled grafiky"></canvas>
-  <div class="row"><button type="button" class="p" id="jpg">Stáhnout JPG</button><button type="button" id="png">Stáhnout PNG</button></div>
+  <div id="blok" hidden></div>
+  <textarea id="kod" hidden spellcheck="false" aria-label="HTML kód"></textarea>
+  <div class="row" id="ovlKod" hidden><button type="button" class="p" id="kopie">Kopírovat HTML</button></div>
+  <div class="row" id="ovlObr"><button type="button" class="p" id="jpg">Stáhnout JPG</button><button type="button" id="png">Stáhnout PNG</button></div>
   <p id="stav"></p>
 </div>
 </main>
@@ -147,24 +166,38 @@ function hodnoty(typ,k,n,proti){
   return{k:k0,s:k0.filter(x=>x.season===CUR&&zakladni(x)),p:proti===JINY?null:k0.filter(x=>souper(x)===proti)};
 }
 
+/* ---------- trvalé nastavení (v tomto prohlížeči) ---------- */
+const VYCH={nad:100,jm:100,pr:100,kl:100,cis:100,pop:100,pat:100,rad:112,foto:580,cara:8,bod:36,sir:600,cCara:'#c8102e',cPoz:'#ffffff',cPis:'#14181f'};
+const VEL=[['nad','Text nahoře',50,180,'%'],['jm','Jméno',50,180,'%'],['pr','Příjmení',50,150,'%'],['kl','Název klubu',50,180,'%'],['cis','Čísla',50,150,'%'],['pop','Popisky',50,160,'%'],['pat','Text dole',50,180,'%'],['rad','Výška řádku',70,180,' px'],['foto','Výška fotky',300,900,' px'],['cara','Tloušťka čáry',0,24,' px'],['bod','Kolečko na čáře',0,80,' px'],['sir','Šířka v článku',300,900,' px']];
+let NAS={};try{NAS=JSON.parse(localStorage.getItem('srovnani-nastaveni'))||{}}catch(e){}
+NAS={styl:{...NAS.styl},kluby:{...NAS.kluby},radky:{...NAS.radky}};
+let V={...VYCH,...NAS.styl};
+function pamatuj(){NAS.styl=Object.fromEntries(Object.keys(V).filter(k=>V[k]!==VYCH[k]).map(k=>[k,V[k]]));try{localStorage.setItem('srovnani-nastaveni',JSON.stringify(NAS))}catch(e){}}
+function pamatujKlub(s,k,v){if(!KLUBY[s.klub])return;(NAS.kluby[s.klub]=NAS.kluby[s.klub]||{})[k]=v;pamatuj()}
+function pamatujRadky(){NAS.radky[typ]=radky.filter(r=>!r.vlastni).map(r=>({klic:r.klic,on:r.on,popis:r.popis,hl:r.hl==='n'?'n':''}));pamatuj()}
+
 /* ---------- stav ---------- */
 let typ='h',radky=[];
-const ST=[0,1].map(()=>({klub:'',nazev:'',hrac:'',jmeno:'',barva:'#111827',foto:null,zoom:1,x:.5,y:.3}));
+const ST=[0,1].map(()=>({klub:'',nazev:'',hrac:'',jmeno:'',jm:'',pr:'',pismo:'#ffffff',barva:'#111827',foto:null,zoom:1,x:.5,y:.3}));
 function casti(n){const q=n.trim().split(/\s+/);if(q.length<2)return['',n.trim()];
   const i=/^(Ole Einar)\b/.test(n)?2:1;return[q.slice(0,i).join(' '),q.slice(i).join(' ')]}
 const prijm=n=>casti(n)[1];
 function rgb(h){return[1,3,5].map(i=>parseInt(h.substr(i,2),16))}
 function blizko(a,b){const x=rgb(a),y=rgb(b);return Math.hypot(x[0]-y[0],x[1]-y[1],x[2]-y[2])<85}
-function naBarve(h){const l=rgb(h).map(v=>(v/=255)<=.04045?v/12.92:((v+.055)/1.055)**2.4);const L=.2126*l[0]+.7152*l[1]+.0722*l[2];return 1.05/(L+.05)>=4?'#fff':'#14181F'}
+function naBarve(h){const l=rgb(h).map(v=>(v/=255)<=.04045?v/12.92:((v+.055)/1.055)**2.4);const L=.2126*l[0]+.7152*l[1]+.0722*l[2];return 1.05/(L+.05)>=4?'#ffffff':'#14181f'}
 function barvy(){
   const b=ST.map(s=>KLUBY[s.klub]?KLUBY[s.klub][1]:'#111827');
   if(blizko(b[0],b[1])){const i=ST[1].klub===MUJ?0:1;const d=KLUBY[ST[i].klub];b[i]=d&&!blizko(d[2],b[1-i])?d[2]:blizko('#111827',b[1-i])?'#6B7787':'#111827'}
-  ST.forEach((s,i)=>s.barva=b[i]);
+  ST.forEach((s,i)=>{const u=NAS.kluby[s.klub]||{};s.barva=u.barva||b[i];s.pismo=u.pismo||naBarve(s.barva)});
 }
 
 /* ---------- fotky: zůstávají jen v tomto prohlížeči, uložené u jména hráče ---------- */
 const db=new Promise(ok=>{try{const r=indexedDB.open('srovnani-hracu',1);r.onupgradeneeded=()=>r.result.createObjectStore('foto');r.onsuccess=()=>ok(r.result);r.onerror=()=>ok(null)}catch(e){ok(null)}});
 async function dbx(rw,f){const d=await db;if(!d)return null;return new Promise(ok=>{const q=f(d.transaction('foto',rw).objectStore('foto'));q.onsuccess=()=>ok(q.result);q.onerror=()=>ok(null)})}
+let ADR={};try{ADR=JSON.parse(localStorage.getItem('srovnani-adresy'))||{}}catch(e){}
+const adr=s=>{const a=ADR[klic(s)];return{u:'',x:50,y:25,z:1,...(typeof a==='string'?{u:a}:a)}};
+const adresa=s=>/^https?:\/\/\S+$/.test(adr(s).u)?adr(s).u:'';
+function ulozAdr(i,zm){const s=ST[i],a={...adr(s),...zm};if(a.u)ADR[klic(s)]=a;else delete ADR[klic(s)];try{localStorage.setItem('srovnani-adresy',JSON.stringify(ADR))}catch(e){}$('hv'+i).hidden=!adresa(s);kresli()}
 const klic=s=>s.klub+'|'+s.jmeno.trim();
 function uloz(s){if(s.foto&&s.jmeno.trim())dbx('readwrite',o=>o.put({blob:s.blob,zoom:s.zoom,x:s.x,y:s.y},klic(s)))}
 async function nactiFoto(i){const s=ST[i],k=klic(s);s.foto=null;s.blob=null;s.zoom=1;s.x=.5;s.y=.3;
@@ -179,18 +212,21 @@ async function vlozFoto(i,file){
     s.blob=await new Promise(o=>c.toBlob(o,png?'image/png':'image/jpeg',.94));s.foto=await createImageBitmap(c);s.zoom=1;s.x=.5;s.y=.3;chyba('');uloz(s);fotoUI(i);kresli();
   }catch(e){chyba('Tenhle soubor se jako fotka nedá otevřít.')}
 }
-function fotoUI(i){$('zm'+i).hidden=!ST[i].foto;$('zoom'+i).value=ST[i].zoom;$('fb'+i).textContent=ST[i].foto?'Vyměnit':'Vybrat fotku'}
+function fotoUI(i){const a=adr(ST[i]);$('url'+i).value=a.u;for(const q of['x','y','z'])$('h'+q+i).value=a[q];$('hv'+i).hidden=!adresa(ST[i]);$('zm'+i).hidden=!ST[i].foto;$('zoom'+i).value=ST[i].zoom;$('fb'+i).textContent=ST[i].foto?'Vyměnit':'Vybrat fotku'}
 
 /* ---------- formulář ---------- */
 $('strany').innerHTML=[0,1].map(i=>`<div>
  <h2>${i?'Hosté':'Domácí'}</h2>
- <div class="f"><label for="klub${i}">Klub</label><div class="row"><select id="klub${i}"></select><input type="color" id="barva${i}" aria-label="Barva"></div></div>
+ <div class="f"><label for="klub${i}">Klub</label><div class="row"><select id="klub${i}"></select></div></div>
+ <div class="f row"><div><label for="barva${i}">Barva</label><input type="color" id="barva${i}"></div><div><label for="pismo${i}">Písmo</label><input type="color" id="pismo${i}"></div></div>
  <div class="f"><label for="naz${i}">Název v grafice</label><input type="text" id="naz${i}"></div>
  <div class="f"><label for="hrac${i}">Hráč</label><select id="hrac${i}"></select></div>
- <div class="f" id="jb${i}" hidden><label for="jm${i}">Jméno</label><input type="text" id="jm${i}"></div>
- <label>Fotka</label><input type="file" accept="image/*" id="ff${i}" hidden>
+ <div class="f"><label for="jm${i}">Jméno</label><input type="text" id="jm${i}"></div>
+ <div class="f"><label for="pr${i}">Příjmení</label><input type="text" id="pr${i}"></div>
+ <div class="f" id="ub${i}" hidden><label for="url${i}">Adresa fotky na webu</label><input type="text" id="url${i}" inputmode="url"><div id="hv${i}" hidden style="margin-top:10px">${[['x','Fotka vodorovně',0,100,1],['y','Fotka svisle',0,100,1],['z','Přiblížení',1,3,.01]].map(q=>`<label for="h${q[0]}${i}">${q[1]}</label><input type="range" id="h${q[0]}${i}" min="${q[2]}" max="${q[3]}" step="${q[4]}">`).join('')}</div></div>
+ <div id="fo${i}"><label>Fotka</label><input type="file" accept="image/*" id="ff${i}" hidden>
  <div class="row"><button type="button" id="fb${i}">Vybrat fotku</button></div>
- <div id="zm${i}" hidden style="margin-top:8px"><div class="row"><input type="range" id="zoom${i}" min="1" max="3" step="0.01" aria-label="Přiblížení fotky"><button type="button" id="fx${i}">Odebrat</button></div></div>
+ <div id="zm${i}" hidden style="margin-top:8px"><div class="row"><input type="range" id="zoom${i}" min="1" max="3" step="0.01" aria-label="Přiblížení fotky"><button type="button" id="fx${i}">Odebrat</button></div></div></div>
 </div>`).join('');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function plnHrace(i,vyber){
@@ -199,50 +235,73 @@ function plnHrace(i,vyber){
   el.innerHTML=js.map(n=>`<option value="${esc(n)}">${esc(prijm(n)+' '+casti(n)[0])}</option>`).join('')+'<option value="">Jiný, napsat ručně</option>';
   if(vyber===undefined){const f=n=>{const x=hodnoty(typ,s.klub,n,JINY).s;return typ==='h'?sum(x,2)*1000+sum(x,0):sum(x,0)};
     vyber=js.length?js.reduce((a,b)=>f(b)>f(a)?b:a):''}
-  el.value=vyber;s.hrac=vyber;s.jmeno=vyber;$('jb'+i).hidden=!!vyber;$('jm'+i).value='';
+  el.value=vyber;zvolHrace(i,vyber);
+}
+function zvolHrace(i,n){const s=ST[i];s.hrac=s.jmeno=n;[s.jm,s.pr]=n?casti(n):['',''];$('jm'+i).value=s.jm;$('pr'+i).value=s.pr;radky.forEach(r=>{if(!r.vlastni)r.m[i]=false})}
+function sestav(){
+  const ul=NAS.radky[typ]||[],u=Object.fromEntries(UDAJE[typ].map(u=>[typ+u[0],u])),por=[...new Set([...ul.map(x=>x.klic).filter(k=>u[k]),...Object.keys(u)])];
+  return por.map(k=>{const z=ul.find(x=>x.klic===k);return{klic:k,popis:z?z.popis:u[k][0],lep:u[k][1],on:z?z.on:!!u[k][2],hl:z&&z.hl||'',v:['',''],m:[false,false],f:u[k][3]}});
 }
 function spocti(){
-  const x=ST.map((s,i)=>s.hrac?hodnoty(typ,s.klub,s.hrac,ST[1-i].klub):null),vl=radky.filter(r=>r.vlastni),zap={};
-  radky.forEach(r=>{if(!r.vlastni)zap[r.klic]=r});
-  radky=UDAJE[typ].map(u=>({klic:typ+u[0],popis:zap[typ+u[0]]?zap[typ+u[0]].popis:u[0],lep:u[1],on:zap[typ+u[0]]?zap[typ+u[0]].on:!!u[2],v:x.map(h=>h?String(u[3](h)):'')})).concat(vl);
+  const x=ST.map((s,i)=>s.hrac?hodnoty(typ,s.klub,s.hrac,ST[1-i].klub):null);
+  if(!radky.some(r=>!r.vlastni))radky=sestav().concat(radky);
+  /* ručně přepsané číslo zůstává, dokud se nezmění hráč na té straně */
+  radky.forEach(r=>{if(!r.vlastni)x.forEach((h,i)=>{if(!r.m[i])r.v[i]=h?String(r.f(h)):''})});
   tabulka();
 }
 function tabulka(){
-  $('th0').textContent=prijm(ST[0].jmeno);$('th1').textContent=prijm(ST[1].jmeno);
-  $('tab').innerHTML=radky.map((r,i)=>`<tr data-i="${i}" class="${r.on?'':'off'}"><td><input type="checkbox" ${r.on?'checked':''} aria-label="Zobrazit řádek"></td><td><input type="text" data-k="p" value="${esc(r.popis)}" aria-label="Popis"></td><td><input type="text" data-k="0" value="${esc(r.v[0])}" aria-label="Hodnota domácí"></td><td><input type="text" data-k="1" value="${esc(r.v[1])}" aria-label="Hodnota hosté"></td></tr>`).join('');
+  $('th0').textContent=ST[0].pr;$('th1').textContent=ST[1].pr;
+  $('tab').innerHTML=radky.map((r,i)=>`<tr data-i="${i}" class="${r.on?'':'off'}"><td><input type="checkbox" ${r.on?'checked':''} aria-label="Zobrazit řádek"></td><td><input type="text" data-k="p" value="${esc(r.popis)}" aria-label="Popis"></td><td><input type="text" data-k="0" value="${esc(r.v[0])}" aria-label="Hodnota domácí"></td><td><input type="text" data-k="1" value="${esc(r.v[1])}" aria-label="Hodnota hosté"></td><td><select aria-label="Zvýraznit">${[['','Auto'],['0','Vlevo'],['1','Vpravo'],['2','Obě'],['n','Nic']].map(h=>`<option value="${h[0]}"${r.hl===h[0]?' selected':''}>${h[1]}</option>`).join('')}</select></td><td><button type="button" data-a="-1" aria-label="Nahoru" ${i?'':'disabled'}>↑</button><button type="button" data-a="1" aria-label="Dolů" ${i<radky.length-1?'':'disabled'}>↓</button>${r.vlastni?'<button type="button" data-a="0" aria-label="Smazat">×</button>':''}</td></tr>`).join('');
 }
 $('tab').addEventListener('input',e=>{const tr=e.target.closest('tr'),r=radky[+tr.dataset.i],k=e.target.dataset.k;
-  if(!k){r.on=e.target.checked;tr.className=r.on?'':'off'}else if(k==='p')r.popis=e.target.value;else r.v[+k]=e.target.value;kresli()});
-$('pridat').onclick=()=>{radky.push({vlastni:true,popis:'',lep:0,on:true,v:['','']});tabulka();kresli();$('tab').lastElementChild.querySelector('[data-k=p]').focus()};
+  if(e.target.tagName==='SELECT')r.hl=e.target.value;else if(!k){r.on=e.target.checked;tr.className=r.on?'':'off'}else if(k==='p')r.popis=e.target.value;else{r.v[+k]=e.target.value;if(r.m)r.m[+k]=true}
+  pamatujRadky();kresli()});
+$('tab').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.closest('tr').dataset.i,a=+b.dataset.a;
+  if(a)[radky[i],radky[i+a]]=[radky[i+a],radky[i]];else radky.splice(i,1);
+  pamatujRadky();tabulka();kresli();const n=a&&$('tab').children[i+a].querySelector(`[data-a="${a}"]:not(:disabled)`);if(n)n.focus()});
+$('pridat').onclick=()=>{radky.push({vlastni:true,popis:'',lep:1,hl:'n',on:true,v:['','']});tabulka();kresli();$('tab').lastElementChild.querySelector('[data-k=p]').focus()};
 function patka(){
+  if(pataRucne)return;
   const st=ST.map(s=>DATA[s.klub]&&DATA[s.klub].stav).filter(Boolean).sort().pop();
   $('pata').value=st&&ST.every(s=>s.hrac)?`Základní část ${CUR}/${String(CUR+1).slice(2)}, stav po ${+st.slice(8)}. ${+st.slice(5,7)}. Zdroj: hokej.cz`:'';
 }
-let BEH=0;
-async function nastavKluby(a,b){
+let zmeny=[false,false],BEH=0,pataRucne=false;
+function klubyUI(){barvy();ST.forEach((s,i)=>{const u=NAS.kluby[s.klub]||{};$('klub'+i).value=s.klub;s.nazev=u.nazev!==undefined?u.nazev:KLUBY[s.klub]?KLUBY[s.klub][0]:'';$('naz'+i).value=s.nazev;$('barva'+i).value=s.barva.toLowerCase();$('pismo'+i).value=s.pismo})}
+/* vse=false: hráč na straně, kde se klub nezměnil, zůstává i s ručními úpravami */
+async function nastavKluby(a,b,vse){
+  const zm=[vse||ST[0].klub!==a,vse||ST[1].klub!==b];zmeny=zmeny.map((z,i)=>z||zm[i]);
   const beh=++BEH;chyba('');
   ST[0].klub=a;ST[1].klub=b;
   await Promise.all([klub(a),klub(b)]);if(beh!==BEH)return;
-  barvy();
-  ST.forEach((s,i)=>{$('klub'+i).value=s.klub;s.nazev=KLUBY[s.klub]?KLUBY[s.klub][0]:'';$('naz'+i).value=s.nazev;$('barva'+i).value=s.barva.toLowerCase();plnHrace(i)});
-  await Promise.all([nactiFoto(0),nactiFoto(1)]);if(beh!==BEH)return;
+  const nove=zmeny;zmeny=[false,false];klubyUI();ST.forEach((s,i)=>{if(nove[i])plnHrace(i)});
+  await Promise.all([0,1].filter(i=>nove[i]).map(nactiFoto));if(beh!==BEH)return;
   spocti();patka();kresli();
 }
 [0,1].forEach(i=>{const s=ST[i];
   $('klub'+i).innerHTML=Object.keys(KLUBY).sort((a,b)=>KLUBY[a][0].localeCompare(KLUBY[b][0],'cs')).map(k=>`<option value="${k}">${KLUBY[k][0]}</option>`).join('')+'<option value="*">Jiný klub</option>';
   $('klub'+i).onchange=e=>{const k=[ST[0].klub,ST[1].klub];k[i]=e.target.value;nastavKluby(k[0],k[1])};
-  $('barva'+i).oninput=e=>{s.barva=e.target.value;kresli()};
-  $('naz'+i).oninput=e=>{s.nazev=e.target.value;kresli()};
-  $('hrac'+i).onchange=async e=>{s.hrac=s.jmeno=e.target.value;$('jb'+i).hidden=!!s.hrac;$('jm'+i).value='';await nactiFoto(i);spocti();patka();kresli();if(!s.hrac)$('jm'+i).focus()};
-  $('jm'+i).oninput=e=>{s.jmeno=e.target.value;$('th'+i).textContent=prijm(s.jmeno);kresli()};
-  $('jm'+i).onchange=async()=>{if(s.foto)uloz(s);else{await nactiFoto(i);kresli()}};
+  $('barva'+i).oninput=e=>{s.barva=e.target.value;pamatujKlub(s,'barva',s.barva);if(!(NAS.kluby[s.klub]||{}).pismo)$('pismo'+i).value=s.pismo=naBarve(s.barva);kresli()};
+  $('pismo'+i).oninput=e=>{s.pismo=e.target.value;pamatujKlub(s,'pismo',s.pismo);kresli()};
+  $('naz'+i).oninput=e=>{s.nazev=e.target.value;pamatujKlub(s,'nazev',s.nazev);kresli()};
+  $('hrac'+i).onchange=async e=>{zvolHrace(i,e.target.value);await nactiFoto(i);spocti();patka();kresli();if(!s.hrac)$('jm'+i).focus()};
+  for(const q of['jm','pr']){
+    $(q+i).oninput=e=>{s[q]=e.target.value;if(!s.hrac)s.jmeno=(s.jm+' '+s.pr).trim();$('th'+i).textContent=s.pr;kresli()};
+    $(q+i).onchange=async()=>{if(s.hrac)return;if(s.foto)uloz(s);else{await nactiFoto(i);kresli()}};
+  }
+  $('url'+i).oninput=e=>ulozAdr(i,{u:e.target.value.trim()});for(const q of['x','y','z'])$('h'+q+i).oninput=e=>ulozAdr(i,{[q]:+e.target.value});
   $('fb'+i).onclick=()=>$('ff'+i).click();
   $('ff'+i).onchange=e=>{vlozFoto(i,e.target.files[0]);e.target.value=''};
   $('zoom'+i).oninput=e=>{s.zoom=+e.target.value;kresli()};$('zoom'+i).onchange=()=>uloz(s);
   $('fx'+i).onclick=()=>{dbx('readwrite',o=>o.delete(klic(s)));s.foto=null;s.blob=null;fotoUI(i);kresli()};
 });
-$('typ').onclick=e=>{const t=e.target.dataset.t;if(!t||t===typ)return;typ=t;[...$('typ').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));radky=radky.filter(r=>r.vlastni);nastavKluby(ST[0].klub,ST[1].klub)};
-$('nadpis').oninput=$('pata').oninput=()=>kresli();
+$('typ').onclick=e=>{const t=e.target.dataset.t;if(!t||t===typ)return;typ=t;[...$('typ').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));radky=radky.filter(r=>r.vlastni);nastavKluby(ST[0].klub,ST[1].klub,true)};
+$('nadpis').oninput=()=>kresli();$('pata').oninput=()=>{pataRucne=true;kresli()};
+function velUI(){
+  $('vel').innerHTML=VEL.map(v=>`<div><label for="v_${v[0]}"><span>${v[1]}</span><output id="o_${v[0]}">${V[v[0]]}${v[4]}</output></label><input type="range" id="v_${v[0]}" data-v="${v[0]}" min="${v[2]}" max="${v[3]}" value="${V[v[0]]}"></div>`).join('')+[['cCara','Barva čáry'],['cPoz','Pozadí'],['cPis','Barva písma']].map(c=>`<div><label for="v_${c[0]}">${c[1]}</label><input type="color" id="v_${c[0]}" data-v="${c[0]}" value="${V[c[0]]}"></div>`).join('');
+}
+$('vel').oninput=e=>{const k=e.target.dataset.v,d=VEL.find(v=>v[0]===k);V[k]=d?+e.target.value:e.target.value;if(d)$('o_'+k).textContent=V[k]+d[4];pamatuj();kresli()};
+$('vych').onclick=()=>{if(!confirm('Vrátit velikosti, barvy, názvy klubů a pořadí řádků na výchozí? Fotky zůstanou.'))return;
+  NAS={styl:{},kluby:{},radky:{}};V={...VYCH};pamatuj();velUI();radky=radky.filter(r=>r.vlastni);klubyUI();spocti();kresli()};
 
 /* ---------- zápasy ---------- */
 const ALIAS=[['CEB',/budějov/i],['SPA',/sparta/i],['KOM',/kometa/i],['TRI',/třinec/i],['PCE',/pardub/i],['PLZ',/plzeň/i],['LIB',/liberec/i],['VIT',/vítkov/i],['MHK',/mountfield|hradec/i],['KVA',/karlov/i],['OLO',/olomouc/i],['MBL',/boleslav/i],['LIT',/litvínov/i],['KLA',/kladno/i]];
@@ -257,62 +316,106 @@ function zvolZapas(){
   const z=ROZ[$('zapas').value];
   if(!z||$('zapas').value===''){$('nadpis').value='';kresli();$('nadpis').focus();return}
   $('nadpis').value=`${z.kolo}. kolo, ${DNY[z.d.getDay()]} ${z.den}. ${MES[z.mesic-1]}${z.cas?' v '+z.cas:''}`;
-  return nastavKluby(z.a,z.b);
+  pataRucne=false;return nastavKluby(z.a,z.b,true);
 }
 $('zapas').onchange=zvolZapas;
 
 /* ---------- kreslení ---------- */
-const C=$('c'),X=C.getContext('2d'),W=1200,INK='#14181F',SEDA='#5E6B7D',CARA='#C8102E',FOTO=580;
+const C=$('c'),X=C.getContext('2d'),W=1200,SEDA='#5E6B7D';
 const fE=p=>`800 ${p}px "Sofia Sans Extra Condensed"`,fC=p=>`600 ${p}px "Sofia Sans Condensed"`;
 function vejdi(t,f,p,max,min){X.font=f(p);while(p>min&&X.measureText(t).width>max)X.font=f(--p);return p}
 function cislo(t){t=String(t).replace(/\s|%/g,'').replace('−','-').replace(',','.');const m=t.match(/^(\d+):(\d\d)$/);if(m)return+m[1]*60+ +m[2];return t&&!isNaN(t)?+t:null}
 function zalom(t,max){const s=t.split(' '),o=[''];s.forEach(w=>{const k=(o[o.length-1]+' '+w).trim();if(X.measureText(k).width>max&&o[o.length-1])o.push(w);else o[o.length-1]=k});return o}
+/* vrací [levá, pravá] */
+function lepsi(r){if(r.hl)return[r.hl==='0'||r.hl==='2',r.hl==='1'||r.hl==='2'];const c=r.v.map(cislo);return r.lep&&c[0]!==null&&c[1]!==null&&c[0]!==c[1]?((c[0]-c[1])*r.lep>0?[true,false]:[false,true]):[false,false]}
+const videt=()=>radky.filter(r=>r.on&&(r.popis||r.v[0]||r.v[1]));
+/* blok do článku: redakční systém maže <style>, proto jen inline styly */
+function obr(s,u){const a=adr(s),z=a.z>1,im=`<img src="${esc(u)}" alt="${esc((s.jm+' '+s.pr).trim())}" style="display:block; width:100%; max-width:none; height:auto; aspect-ratio:600/${V.foto}; object-fit:cover; object-position:${a.x}% ${a.y}%; margin:0;${z?` transform:scale(${a.z}); transform-origin:${a.x}% ${a.y}%;`:''}">`;
+  return z?`<div style="overflow:hidden;">${im}</div>`:im}
+const px=(n,k)=>+(n*V[k]/100).toFixed(1)+'px';
+function html(){
+  const nad=$('nadpis').value.trim(),pat=$('pata').value.trim();
+  const strana=(s,i)=>{const j=s.jm,p=s.pr,u=adresa(s),z=i?'right':'left';
+    return `		<div style="flex:1 1 0; min-width:0; display:flex; flex-direction:column; justify-content:${!u&&adresa(ST[1-i])?'flex-end':'flex-start'}; background:${s.barva}; color:${s.pismo}; text-align:${z};">${u?'\n\t\t\t'+obr(s,u):''}
+			<div style="padding:10px 12px;">
+				<div style="font-size:${px(15,'jm')}; line-height:1.2;">${esc(j)||'&nbsp;'}</div>
+				<div style="font-size:clamp(${px(21,'pr')}, ${+(6*V.pr/100).toFixed(2)}vw, ${px(32,'pr')}); line-height:1.15; font-weight:bold;">${esc(p)}</div>
+${s.nazev?`				<div style="font-size:${px(13,'kl')}; line-height:1.3; margin-top:3px;">${esc(s.nazev)}</div>
+`:''}			</div>
+		</div>`};
+  const bunka=(r,i,l)=>`<div style="flex:0 0 27%; text-align:${i?'right':'left'};">${r.v[i]===''?'&nbsp;':`<span style="display:inline-block; padding:3px 9px; font-size:${px(23,'cis')}; line-height:1.2; font-weight:bold; white-space:nowrap;${l[i]?` background:${ST[i].barva}; color:${ST[i].pismo};`:''}">${esc(r.v[i])}</span>`}</div>`;
+  const rs=videt().map(r=>{const l=lepsi(r);return `		<div style="display:flex; align-items:center; padding:${Math.max(0,Math.round(4+(V.rad-112)/6))}px 0;">
+			${bunka(r,0,l)}
+			<div style="flex:1 1 0; min-width:0; text-align:center; font-size:${px(15,'pop')}; line-height:1.25;">${esc(r.popis)}</div>
+			${bunka(r,1,l)}
+		</div>`}).join('\n');
+  return `<div style="max-width:${V.sir}px; margin:20px auto; background:${V.cPoz}; color:${V.cPis};">${nad?`
+	<div style="padding:10px 0; text-align:center; font-size:${px(17,'nad')}; line-height:1.3; font-weight:bold;">${esc(nad)}</div>`:''}
+	<div style="display:flex; align-items:stretch;">
+${strana(ST[0],0)}
+${V.cara?`		<div style="flex:0 0 ${Math.max(1,Math.round(V.cara/2))+6}px; box-sizing:border-box; background:${V.cCara}; border-left:3px solid ${V.cPoz}; border-right:3px solid ${V.cPoz};"></div>
+`:''}${strana(ST[1],1)}
+	</div>
+	<div style="padding:10px 0 4px;">
+${rs}
+	</div>${pat?`
+	<div style="padding:6px 0 10px; text-align:center; font-size:${px(12,'pat')}; line-height:1.3; color:${SEDA};">${esc(pat)}</div>`:''}
+</div>`;
+}
+$('vystup').onclick=e=>{const v=e.target.dataset.v;if(!v)return;const k=v==='k';
+  [...$('vystup').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
+  C.hidden=$('ovlObr').hidden=k;$('blok').hidden=$('ovlKod').hidden=$('kod').hidden=!k;[0,1].forEach(i=>{$('ub'+i).hidden=!k;$('fo'+i).hidden=k});$('stav').textContent='';kresli()};
+$('kod').oninput=e=>{$('blok').innerHTML=e.target.value};
+$('kopie').onclick=async()=>{const t=$('kod').value;let ok=true;
+  try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();ok=document.execCommand('copy');a.remove()}
+  $('stav').textContent=ok?'HTML je ve schránce':'Kopírování se nepovedlo'};
 let fotoY=0,fotoH=0;
 function kresli(){
-  const rs=radky.filter(r=>r.on&&(r.popis||r.v[0]||r.v[1])),nad=$('nadpis').value.trim(),pat=$('pata').value.trim();
-  const hN=nad?100:0,hF=ST.some(s=>s.foto)?FOTO:0,hJ=260,hR=112,pad=30,hP=pat?84:24;
-  const H=hN+hF+hJ+pad+rs.length*hR+hP;
+  if(!$('blok').hidden)$('blok').innerHTML=$('kod').value=html();
+  const rs=videt(),nad=$('nadpis').value.trim(),pat=$('pata').value.trim();
+  const k=n=>V[n]/100,hN=nad?100*k('nad'):0,hF=ST.some(s=>s.foto)?V.foto:0,y1=12+48*k('jm'),y2=y1+112*k('pr'),y3=ST.some(s=>s.nazev)?y2+14+42*k('kl'):y2,hJ=Math.round(y3+32),hR=V.rad,pad=30,hP=pat?50+34*k('pat'):24;
+  const H=Math.round(hN+hF+hJ+pad+rs.length*hR+hP);
   if(C.height!==H)C.height=H;
-  X.textBaseline='alphabetic';X.fillStyle='#fff';X.fillRect(0,0,W,H);
-  X.textAlign='center';X.fillStyle=INK;
-  if(nad){vejdi(nad,fC,52,1120,30);X.fillText(nad,W/2,67)}
+  X.textBaseline='alphabetic';X.fillStyle=V.cPoz;X.fillRect(0,0,W,H);
+  X.textAlign='center';X.fillStyle=V.cPis;
+  if(nad){vejdi(nad,fC,52*k('nad'),1120,24);X.fillText(nad,W/2,67*k('nad'))}
   fotoY=hN;fotoH=hF;
   ST.forEach((s,i)=>{
-    const x0=i*600,ink=naBarve(s.barva);
+    const x0=i*600,ink=s.pismo;
     X.fillStyle=s.barva;X.fillRect(x0,hN,600,hF+hJ);
     if(s.foto&&hF){const r=vyrez(s);X.save();X.beginPath();X.rect(x0,hN,600,hF);X.clip();X.drawImage(s.foto,x0+r.x,hN+r.y,r.w,r.h);X.restore()}
-    const[j,p]=casti(s.jmeno),y=hN+hF,xt=i?1152:48,max=480;
+    const j=s.jm,p=s.pr,y=hN+hF,xt=i?1152:48,max=480;
     X.textAlign=i?'right':'left';X.fillStyle=ink;
-    vejdi(j,fC,48,max,28);X.fillText(j,xt,y+60);
-    vejdi(p,fE,118,max+12,50);X.fillText(p,xt,y+172);
-    vejdi(s.nazev,fC,42,max+12,26);X.fillText(s.nazev,xt,y+228);
+    vejdi(j,fC,48*k('jm'),max,20);X.fillText(j,xt,y+y1);
+    vejdi(p,fE,118*k('pr'),max+12,40);X.fillText(p,xt,y+y2);
+    vejdi(s.nazev,fC,42*k('kl'),max+12,20);X.fillText(s.nazev,xt,y+y3);
   });
   /* střední čára: dělí fotky i jména a v tabulce ji přerušují popisky */
-  const yT=hN+hF+hJ,cara=(a,b)=>{X.fillStyle=CARA;X.fillRect(596,a,8,b-a)};
-  X.fillStyle='#fff';X.fillRect(590,hN,20,hF+hJ);cara(hN,yT);
-  if(hF){const y=hN+hF;X.fillStyle='#fff';X.beginPath();X.arc(600,y,46,0,7);X.fill();X.fillStyle=CARA;X.beginPath();X.arc(600,y,36,0,7);X.fill()}
+  const yT=hN+hF+hJ,cara=(a,b)=>{if(b<=a||!V.cara)return;X.fillStyle=V.cCara;X.fillRect(600-V.cara/2,a,V.cara,b-a)};
+  if(V.cara){X.fillStyle=V.cPoz;X.fillRect(594-V.cara/2,hN,V.cara+12,hF+hJ);cara(hN,yT)}
+  if(hF&&V.bod){const y=hN+hF;X.fillStyle=V.cPoz;X.beginPath();X.arc(600,y,V.bod+10,0,7);X.fill();X.fillStyle=V.cCara;X.beginPath();X.arc(600,y,V.bod,0,7);X.fill()}
   let yc=yT;
   rs.forEach((r,n)=>{
     const y=yT+pad+n*hR,st=y+hR/2;
-    X.textAlign='center';X.fillStyle=INK;
-    let p=50,l;X.font=fC(p);l=zalom(r.popis,520);
-    if(l.length>1){p=42;X.font=fC(p);l=zalom(r.popis,520).slice(0,2)}
-    const lh=44,hh=l.length*lh;
+    const o=k('pop');X.textAlign='center';X.fillStyle=V.cPis;
+    let p=50*o,l;X.font=fC(p);l=zalom(r.popis,520);
+    const dva=l.length>1;if(dva){p=42*o;X.font=fC(p);l=zalom(r.popis,520).slice(0,2)}
+    const lh=44*o,hh=l.length*lh;
     cara(yc,st-hh/2-8);yc=st+hh/2+12;
-    X.fillStyle=INK;
-    l.forEach((t,k)=>X.fillText(t,600,st-hh/2+lh*k+(p===50?38:34)));
-    const c=r.v.map(cislo),lep=r.lep&&c[0]!==null&&c[1]!==null&&c[0]!==c[1]?((c[0]-c[1])*r.lep>0?0:1):-1;
+    X.fillStyle=V.cPis;
+    l.forEach((t,j)=>X.fillText(t,600,st-hh/2+lh*j+(dva?34:38)*o));
+    const lep=lepsi(r);
     r.v.forEach((v,i)=>{
-      if(v==='')return;const q=vejdi(v,fE,96,220,40),w=Math.max(X.measureText(v).width+44,84),xs=i?W-48-w:48;
-      if(lep===i){X.fillStyle=ST[i].barva;X.fillRect(xs,y+6,w,hR-12);X.fillStyle=naBarve(ST[i].barva)}else X.fillStyle=INK;
+      if(v==='')return;const q=vejdi(v,fE,96*k('cis'),220*Math.max(1,k('cis')),40),w=Math.max(X.measureText(v).width+44,84),xs=i?W-48-w:48;
+      if(lep[i]){X.fillStyle=ST[i].barva;X.fillRect(xs,y+6,w,hR-12);X.fillStyle=ST[i].pismo}else X.fillStyle=V.cPis;
       X.textAlign='center';X.fillText(v,xs+w/2,st+q*.345);
     });
   });
   if(rs.length)cara(yc,yT+pad+rs.length*hR);
-  if(pat){X.textAlign='center';X.fillStyle=SEDA;vejdi(pat,fC,34,1104,22);X.fillText(pat,600,H-28)}
-  C.setAttribute('aria-label',ST.map(s=>s.jmeno).join(' a ')+': '+rs.map(r=>`${r.popis} ${r.v[0]} a ${r.v[1]}`).join(', '));
+  if(pat){X.textAlign='center';X.fillStyle=SEDA;vejdi(pat,fC,34*k('pat'),1104,18);X.fillText(pat,600,H-28)}
+  C.setAttribute('aria-label',ST.map(s=>(s.jm+' '+s.pr).trim()).join(' a ')+': '+rs.map(r=>`${r.popis} ${r.v[0]} a ${r.v[1]}`).join(', '));
 }
-function vyrez(s){const m=Math.max(600/s.foto.width,FOTO/s.foto.height)*s.zoom,w=s.foto.width*m,h=s.foto.height*m;return{w,h,x:(600-w)*s.x,y:(FOTO-h)*s.y}}
+function vyrez(s){const m=Math.max(600/s.foto.width,V.foto/s.foto.height)*s.zoom,w=s.foto.width*m,h=s.foto.height*m;return{w,h,x:(600-w)*s.x,y:(V.foto-h)*s.y}}
 
 /* posun fotky tažením v náhledu, přetažení souboru na polovinu náhledu */
 let tah=null;
@@ -320,20 +423,20 @@ const bod=e=>{const b=C.getBoundingClientRect(),m=W/b.width;return{x:(e.clientX-
 const naFotce=q=>fotoH&&q.y>=fotoY&&q.y<fotoY+fotoH&&ST[q.x<600?0:1].foto;
 C.onpointerdown=e=>{const q=bod(e);if(!naFotce(q))return;tah={s:ST[q.x<600?0:1],q};C.setPointerCapture(e.pointerId)};
 C.onpointermove=e=>{const q=bod(e);C.classList.toggle('drag',!!naFotce(q));if(!tah)return;const r=vyrez(tah.s),f=v=>Math.min(1,Math.max(0,v));
-  if(r.w>600.5)tah.s.x=f(tah.s.x+(q.x-tah.q.x)/(600-r.w));if(r.h>FOTO+.5)tah.s.y=f(tah.s.y+(q.y-tah.q.y)/(FOTO-r.h));tah.q=q;kresli()};
+  if(r.w>600.5)tah.s.x=f(tah.s.x+(q.x-tah.q.x)/(600-r.w));if(r.h>V.foto+.5)tah.s.y=f(tah.s.y+(q.y-tah.q.y)/(V.foto-r.h));tah.q=q;kresli()};
 C.onpointerup=C.onpointercancel=()=>{if(tah)uloz(tah.s);tah=null};
 addEventListener('dragover',e=>e.preventDefault());
 addEventListener('drop',e=>{e.preventDefault();if(e.target===C&&e.dataTransfer.files[0])vlozFoto(bod(e).x<600?0:1,e.dataTransfer.files[0])});
 
 function stahni(mime,pr){kresli();C.toBlob(b=>{
-  const slug=ST.map(s=>prijm(s.jmeno)||s.nazev).join('-').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  const slug=ST.map(s=>s.pr||s.nazev).join('-').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
   const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='srovnani-'+slug+'.'+pr;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
   $('stav').textContent=`${a.download}, ${C.width} × ${C.height} px, ${Math.round(b.size/1024)} kB`},mime,.92)}
 $('jpg').onclick=()=>stahni('image/jpeg','jpg');$('png').onclick=()=>stahni('image/png','png');
 
 (async()=>{
   const[j,r]=await Promise.all([json('liga/rozlosovani.json'),json('liga/rucne.json'),document.fonts.load(fE(90),'Aěř1'),document.fonts.load(fC(40),'Aěř1')]);
-  RUC=r||{};zapasy(j);
+  RUC=r||{};velUI();zapasy(j);
   if(ROZ.length)await zvolZapas();else{$('zapas').value='';await nastavKluby(MUJ,'SPA')}
 })();
 </script>
